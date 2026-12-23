@@ -40,30 +40,9 @@
 <script>
 startChapter([
   {
-    topic:'Durability',
-    story:`Let’s start with <strong>one database and one disk</strong> and follow Mia’s first purchase from the beginning. She joins with <strong>0 coins</strong>.
-    <p>Our goal is durability: once we confirm a change, it should survive a disk failure.</p>`,
-    status:'Game coins', detail:'Mia starts with 0 coins',
-    diagram:()=>database(270,'Database',0)
-  },
-  {
-    topic:'First write',
-    story:`Mia buys <strong>100 coins</strong>. Our backend verifies her payment and changes her balance from 0 to 100. This is a <strong>write</strong>.
-    <p>To make sure a restart won’t erase the purchase, we wait for the database to save it to disk before we confirm it.</p>`,
-    operation:'Write', status:'Buy 100 coins', before:0, after:100,
-    diagram:balance=>database(270,'Database',balance)
-  },
-  {
-    topic:'Read request',
-    story:`Mia checks her balance. Our backend reads <strong>100 coins</strong> from the database and sends the number back.
-    <p>A <strong>read</strong> leaves the stored balance unchanged.</p>`,
-    operation:'Read', status:'Get balance', detail:'Balance unchanged', reply:'100 coins',
-    diagram:()=>database(270,'Database',100)
-  },
-  {
     topic:'No backup',
-    story:`Saving to disk protects us from a restart. Now imagine a flood destroys that disk. It held the <strong>only copy</strong> of every player’s balance.
-    <p>We can start a new database on a new disk, but we can’t recover the balances. Mia’s balance isn’t zero. It’s <strong>unknown</strong>.</p>`,
+    story:`Saving to disk protects us from a restart. <strong>Durability</strong> asks for more: a confirmed change should survive a disk failure too.
+    <p>Suppose a flood destroys the disk, which held the <strong>only copy</strong> of every balance. A new database can’t recover them. Mia’s balance isn’t zero. It’s <strong>unknown</strong>.</p>`,
     status:'No backup', detail:'The flood destroys the only copy of Mia’s 100-coin balance', disaster:true,
     diagram:()=>`<g id="old-database">${database(270,'Database',100,'failing')}</g>
       <g id="flood" opacity="0" aria-hidden="true">
@@ -110,7 +89,7 @@ startChapter([
     diagram:()=>pair(100,{balanceA:'—'})
   },
   {
-    topic:'Durability',
+    topic:'Waiting for both',
     story:`Mia reports the missing coins. We verify her payment and restore the 20 coins. But the primary could still fail before the replica saves them.
     <p>To close that gap, we wait for <strong>both databases</strong> to save the change to their own disks before confirming 120 coins.</p>`,
     operation:'Write', status:'2 of 2 saved', before:100, after:120,

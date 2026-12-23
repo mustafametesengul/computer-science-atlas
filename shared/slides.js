@@ -104,6 +104,13 @@ function drawFigure({label,figure},playing) {
 }
 function draw(lesson,playing=false) {
   cancelAnimationFrame(frame);
+  const textOnly = !lesson.figure && !lesson.diagram;
+  document.querySelector('.chapter-deck').classList.toggle('text-only',textOnly);
+  if (textOnly) {
+    $('scene').innerHTML = '';
+    $('play').hidden = true;
+    return;
+  }
   if (lesson.figure) {
     drawFigure(lesson,playing);
     return;

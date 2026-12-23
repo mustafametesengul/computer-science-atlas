@@ -45,19 +45,11 @@ const slice = (x,y,width,name,content=name) =>
 const idle = (x,y,width,content) =>
   box(x,y,width-4,56) + text(x+width/2-2,y+33,content,'cell','var(--muted)');
 
-function manyProcesses() {
-  return [['Game','server'],['Database','server'],['Browser','a tab'],['Music','player']].map(([title,detail],i)=>
-      reveal(i,card(20+i*128,40,116,86,title,detail,'var(--blue)'))).join('') +
-    text(270,180,'All want to run','flow','var(--muted)') +
-    pointer([[270,194],[270,239]]) +
-    card(170,240,200,96,'CPU core','one at a time','var(--up)');
-}
-
 function timeSlices() {
   return text(270,70,'One core, over time') +
     [...'ABCABCAB'].map((name,i)=>reveal(i,slice(30+i*60,110,60,name))).join('') +
     pointer([[30,192],[510,192]]) + text(490,214,'time','cell','var(--muted)') +
-    text(270,260,'A = game server','flow',colors.A) +
+    text(270,260,'A = editor','flow',colors.A) +
     text(270,290,'B = browser','flow',colors.B) +
     text(270,320,'C = music player','flow',colors.C);
 }
@@ -75,32 +67,23 @@ function contextSwitch() {
     reveal(2,text(270,330,'3 · run B','flow','var(--up)'));
 }
 
-function preemption() {
-  return card(12,140,148,96,'Process A','stuck in a loop','var(--blue)') +
-    reveal(0,card(200,24,140,82,'Timer','every few ms','var(--write)') +
-      pointer([[270,106],[270,139]],'var(--write)')) +
-    reveal(1,pointer([[160,188],[199,188]]) + card(200,140,140,96,'Scheduler','part of the OS','var(--up)')) +
-    reveal(2,pointer([[340,188],[379,188]]) + card(380,140,148,96,'Process B','gets a turn','var(--blue)')) +
-    text(270,290,'A can’t refuse the interrupt','flow','var(--muted)');
-}
-
 function states() {
   return card(190,42,160,76,'Running','on a core','var(--up)') +
     card(30,250,160,76,'Ready','wants a core','var(--blue)') +
     card(350,250,160,76,'Waiting','for disk, network…','var(--write)') +
-    reveal(0,pointer([[65,250],[65,62],[189,62]]) + text(126,48,'gets a turn','cell')) +
-    reveal(1,pointer([[190,98],[135,98],[135,249]]) + text(190,180,'time is up','cell')) +
-    reveal(2,pointer([[350,80],[430,80],[430,249]]) + text(481,160,'needs data','cell')) +
-    reveal(3,pointer([[350,288],[191,288]]) + text(270,276,'data arrives','cell'));
+    pointer([[65,250],[65,62],[189,62]]) + text(126,48,'gets a turn','cell') +
+    pointer([[190,98],[135,98],[135,249]]) + text(190,180,'time is up','cell') +
+    pointer([[350,80],[430,80],[430,249]]) + text(481,160,'needs data','cell') +
+    pointer([[350,288],[191,288]]) + text(270,276,'data arrives','cell');
 }
 
 function waiting() {
   return text(270,40,'One core') +
-    text(270,94,'Game server','flow') +
+    text(270,94,'Process A','flow') +
     reveal(0,slice(30,108,120,'A','runs')) +
     reveal(1,idle(150,108,240,'waiting for disk')) +
     reveal(2,slice(390,108,120,'A','runs')) +
-    text(270,214,'Browser','flow') +
+    text(270,214,'Process B','flow') +
     reveal(0,idle(30,228,120,'ready')) +
     reveal(1,slice(150,228,240,'B','runs')) +
     reveal(2,idle(390,228,120,'ready')) +
@@ -109,29 +92,22 @@ function waiting() {
 
 function cores() {
   return text(270,48,'1 core: taking turns','flow') +
-    reveal(0,[...'ABABABAB'].map((name,i)=>slice(30+i*60,68,60,name)).join('')) +
+    [...'ABABABAB'].map((name,i)=>slice(30+i*60,68,60,name)).join('') +
     text(270,188,'2 cores: at the same time','flow') +
-    reveal(1,slice(30,208,480,'A','A on core 1') + slice(30,276,480,'B','B on core 2'));
+    slice(30,208,480,'A','A on core 1') + slice(30,276,480,'B','B on core 2');
 }
 
 startChapter([
   {
-    topic:'One CPU, many processes',
-    story:`Your computer is running far more processes than it has processors. Our game server might share a machine with a database, a browser and a music player.
-    <p>A CPU has one or more <strong>cores</strong>. Think of each core as running just one process at a time. So how do they all keep going?</p>`,
-    label:'Four processes all want to run on a single CPU core',
-    figure:manyProcesses
-  },
-  {
     topic:'Taking turns',
-    story:`The operating system gives each process a short turn on the core, often just a few milliseconds. This turn is called a <strong>time slice</strong>.
-    <p>It switches so quickly that all the programs seem to run at once. Your music keeps playing while the game server answers Mia.</p>`,
-    label:'One core runs the game server, browser and music player in short alternating turns',
+    story:`A computer usually runs far more processes than it has cores, and each core runs one at a time.
+    <p>So the OS gives each process a short turn, a <strong>time slice</strong> of a few milliseconds. It switches so quickly that they all seem to run at once.</p>`,
+    label:'One core runs three processes in short alternating turns',
     figure:timeSlices
   },
   {
     topic:'Context switch',
-    story:`A core keeps what it’s working on in <strong>registers</strong>, tiny and very fast storage inside the CPU. One of them records which instruction comes next.
+    story:`A core keeps what it’s working on in <strong>registers</strong>. One of them records which instruction comes next.
     <p>To switch, the OS saves the registers of one process and loads those of another, along with its view of memory. This <strong>context switch</strong> lets a process continue exactly where it stopped. It also costs a little time.</p>`,
     label:'The CPU registers of process A are saved, those of process B are loaded, and B runs',
     figure:contextSwitch
@@ -139,9 +115,7 @@ startChapter([
   {
     topic:'Who decides when?',
     story:`What if a process never gives up the core? A hardware <strong>timer</strong> interrupts it regularly and hands control back to the OS.
-    <p>Taking the core away like this is called <strong>preemption</strong>. The <strong>scheduler</strong>, a part of the OS, then picks who runs next.</p>`,
-    label:'A timer interrupts process A, the scheduler takes over and gives process B a turn',
-    figure:preemption
+    <p>Taking the core away like this is called <strong>preemption</strong>. The <strong>scheduler</strong>, a part of the OS, then picks who runs next.</p>`
   },
   {
     topic:'Running, ready or waiting',
@@ -152,13 +126,13 @@ startChapter([
   },
   {
     topic:'Waiting is a chance',
-    story:`Reading from a disk is very slow compared with running instructions. When our game server waits for Mia’s data, the OS marks it as waiting and lets something else run.
-    <p>When the data arrives, the server becomes ready again and soon gets another turn. The core doesn’t sit idle while there’s work to do.</p>`,
-    label:'While the game server waits for the disk, the browser uses the core',
+    story:`Reading from a disk is very slow compared with running instructions. When a process waits for data, the OS lets something else run.
+    <p>When the data arrives, the process becomes ready again and soon gets another turn. The core doesn’t sit idle while there’s work to do.</p>`,
+    label:'While process A waits for the disk, process B uses the core',
     figure:waiting
   },
   {
-    topic:'More cores',
+    topic:'Concurrency and parallelism',
     story:`Taking turns on one core is <strong>concurrency</strong>: several tasks make progress during the same period.
     <p>With several cores, processes can run at exactly the same moment. That’s <strong>parallelism</strong>. Most computers today do both.</p>`,
     label:'One core alternates between two processes, while two cores run both at the same time',

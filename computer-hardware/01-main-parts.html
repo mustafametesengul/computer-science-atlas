@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The main parts · Computer hardware</title>
+<title>The three parts · Computer hardware</title>
 <link rel="stylesheet" href="../shared/slides.css">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <script src="../shared/page-transitions.js"></script>
@@ -13,7 +13,7 @@
     </svg>
     Computer hardware
   </a></h1>
-  <h2 class="chapter-title">1 · The main parts</h2>
+  <h2 class="chapter-title">1 · The three parts</h2>
   <a class="chapter-index-link" href="index.html#chapters">All chapters</a>
 </header>
 <main class="chapter-deck" hidden>
@@ -39,122 +39,71 @@
 <script src="../shared/slides.js"></script>
 <script src="../shared/figures.js"></script>
 <script>
-const step = (x,y,width,height,content,color) =>
-  box(x,y,width,height,color) + text(x+width/2,y+height/2+5,content,'cell');
-
-function computer() {
-  return box(20,16,500,342,'var(--blue)','none') + text(270,48,'Server computer','','var(--blue)') +
-    reveal(0,card(46,74,214,116,'CPU','does the computing','var(--up)')) +
-    reveal(1,card(280,74,214,116,'RAM','working memory','var(--read)')) +
-    reveal(2,card(46,214,214,116,'Disk','keeps data','var(--write)')) +
-    reveal(3,card(280,214,214,116,'Network card','talks to others','var(--blue)'));
-}
-
-function processor() {
-  return card(150,16,240,96,'CPU','follows instructions','var(--up)') +
-    reveal(0,pointer([[270,112],[270,145]]) + step(110,146,320,52,'read Mia’s balance: 100')) +
-    reveal(1,pointer([[270,198],[270,221]]) + step(110,222,320,52,'add 20')) +
-    reveal(2,pointer([[270,274],[270,297]]) + step(110,298,320,52,'write down 120'));
+function parts() {
+  const link = y => pointer([[250,y],[250,y+37]]) + pointer([[290,y+38],[290,y+1]]);
+  return card(150,14,240,90,'Processor core','computes','var(--up)') + link(104) +
+    card(150,142,240,90,'Memory and storage','holds data','var(--read)') + link(232) +
+    card(150,270,240,90,'Input / output','connects the outside','var(--write)');
 }
 
 function bits() {
   const value = [0,1,1,0,0,1,0,0];
-  const x = i => 52+i*55;
-  return text(270,44,'1 byte = 8 bits','flow') +
-    reveal(0,value.map((bit,i)=>box(x(i),86,50,68) + text(x(i)+25,128,bit,'value')).join('')) +
-    reveal(1,value.map((bit,i)=>text(x(i)+25,184,128>>i,'cell','var(--muted)')).join('')) +
-    reveal(2,value.map((bit,i)=>bit ? box(x(i),86,50,68,'var(--up)',tint('var(--up)')) + text(x(i)+25,128,bit,'value') : '').join('') +
-      text(270,250,'64 + 32 + 4 = 100','value','var(--up)')) +
-    reveal(3,text(270,310,'Mia’s 100 coins, stored in one byte','flow','var(--muted)'));
-}
-
-function memory() {
-  return text(270,44,'RAM: numbered slots') +
-    ['M','i','a','100'].map((content,i)=>{
-      const x = 66+i*104;
-      return text(x+48,112,4000+i,'cell','var(--muted)') + box(x,128,96,88,'var(--read)') +
-        reveal(i,text(x+48,180,content,'flow'));
+  return text(270,70,'1 byte = 8 bits','flow') +
+    value.map((bit,i)=>{
+      const x = 52+i*55;
+      const color = bit ? 'var(--up)' : 'var(--line)';
+      return box(x,112,50,68,color,bit ? tint(color) : '#171f30') + text(x+25,154,bit,'value') +
+        text(x+25,210,128>>i,'cell','var(--muted)');
     }).join('') +
-    reveal(4,text(222,250,'the name: 3 bytes','cell') + text(426,250,'coins: 1 byte','cell')) +
-    text(270,310,'The number on a slot is its address','flow','var(--read)');
-}
-
-function powerOff() {
-  return card(40,40,220,96,'RAM','Mia: 100','var(--read)') +
-    card(280,40,220,96,'Disk','Mia: 100','var(--write)') +
-    reveal(0,text(270,178,'Power goes off','flow','var(--down)') + pointer([[270,192],[270,226]],'var(--down)')) +
-    reveal(1,card(40,244,220,96,'RAM','empty','var(--down)')) +
-    reveal(2,card(280,244,220,96,'Disk','Mia: 100','var(--up)'));
-}
-
-function network() {
-  return card(16,120,160,116,'Mia’s phone','the game app') +
-    card(364,120,160,116,'Our server','network card','var(--blue)') +
-    reveal(0,pointer([[176,150],[363,150]],'var(--read)') + text(270,136,'request','flow','var(--read)')) +
-    reveal(1,pointer([[364,206],[177,206]],'var(--up)') + text(270,232,'reply','flow','var(--up)')) +
-    text(270,310,'Data travels in small packets','flow','var(--muted)');
+    text(270,286,'64 + 32 + 4 = 100','value','var(--up)');
 }
 
 function together() {
-  return card(175,16,190,84,'Network card','in and out','var(--blue)') +
-    card(185,164,170,100,'RAM','program and data','var(--read)') +
-    card(14,164,126,100,'Disk','balances','var(--write)') +
-    card(400,164,126,100,'CPU','runs it','var(--up)') +
-    reveal(0,pointer([[240,100],[240,163]]) + text(190,137,'1 · request','cell')) +
-    reveal(1,pointer([[140,214],[184,214]]) + text(77,146,'2 · read','cell')) +
-    reveal(2,pointer([[355,214],[399,214]]) + text(463,146,'3 · compute','cell')) +
-    reveal(3,pointer([[300,164],[300,101]]) + text(345,137,'4 · reply','cell')) +
-    text(270,320,'Mia asks for her balance','flow','var(--muted)');
+  return card(200,14,140,80,'Core','20 + 22','var(--up)') +
+    card(200,170,140,90,'Memory','holds data','var(--read)') +
+    card(12,170,140,90,'Input','20 and 22','var(--write)') +
+    card(388,170,140,90,'Output','shows 42','var(--write)') +
+    reveal(0,pointer([[152,215],[199,215]]) + text(176,160,'1','cell')) +
+    reveal(1,pointer([[245,170],[245,95]]) + text(227,137,'2','cell')) +
+    reveal(2,pointer([[295,94],[295,169]]) + text(313,137,'3','cell')) +
+    reveal(3,pointer([[340,215],[387,215]]) + text(364,160,'4','cell'));
 }
 
 startChapter([
   {
-    topic:'A computer for our game',
-    story:`Imagine we’re making an online game where players buy coins. The game has to run somewhere, on a computer we call a <strong>server</strong>.
-    <p>A server is built from the same kinds of parts as your laptop. Let’s meet the main ones.</p>`,
-    label:'A server computer containing a CPU, RAM, a disk and a network card',
-    figure:computer
+    topic:'What a computer does',
+    story:`Whatever a program does, the computer running it does three things: it takes data in, computes with it and gives results back.
+    <p>So we can think of a computer as three parts: <strong>processor cores</strong>, <strong>memory and storage</strong>, and <strong>input/output</strong> (I/O).</p>`,
+    label:'A processor core, memory and storage, and input/output, passing data to each other',
+    figure:parts
   },
   {
-    topic:'The CPU',
-    story:`The <strong>CPU</strong> (central processing unit), or processor, does the computing. It follows very simple instructions, such as reading a number, adding two numbers or writing a result.
-    <p>It runs billions of them every second. Everything a program does is built from small steps like these.</p>`,
-    label:'The CPU follows instructions to read 100, add 20 and write down 120',
-    figure:processor
+    topic:'Processor core',
+    story:`A <strong>processor core</strong> does the computing. It follows very simple instructions, such as loading a number, adding two numbers or comparing them.
+    <p>It runs billions of them every second. Everything a program does is built from small steps like these.</p>`
+  },
+  {
+    topic:'Memory and storage',
+    story:`<strong>Memory and storage</strong> hold data until it’s needed, and that includes the programs themselves.
+    <p>For computation, RAM and disks do the same job. They differ in <strong>speed</strong>, and in whether they keep data when the power goes off. RAM is fast and forgets. A disk is far slower and remembers.</p>`
+  },
+  {
+    topic:'Input and output',
+    story:`<strong>I/O</strong> is everything that moves data into or out of the computer: a keyboard, a screen, a microphone or a network connection.
+    <p>Without it, a computer could compute, but we could never give it anything or see a result.</p>`
   },
   {
     topic:'Bits and bytes',
-    story:`Computers store everything as <strong>bits</strong>, each either 0 or 1. Eight bits make a <strong>byte</strong>.
-    <p>Numbers, text, pictures and programs are all bytes. Larger sizes are counted in kilobytes (about a thousand), megabytes (a million) and gigabytes (a billion).</p>`,
+    story:`Computers store everything as <strong>bits</strong>, each 0 or 1. Eight bits make a <strong>byte</strong>.
+    <p>Numbers, text, pictures and programs are all bytes, counted in kilobytes (about a thousand), megabytes (a million) and gigabytes (a billion).</p>`,
     label:'The number 100 stored as the eight bits 01100100',
     figure:bits
   },
   {
-    topic:'RAM',
-    story:`<strong>RAM</strong> (random access memory), often just called memory, holds what the computer is working on right now.
-    <p>Think of it as a very long row of slots, one byte each. Every slot has a number, its <strong>address</strong>, so the CPU can jump straight to any of them.</p>`,
-    label:'Four slots of RAM with addresses 4000 to 4003 holding Mia’s name and her 100 coins',
-    figure:memory
-  },
-  {
-    topic:'Disk',
-    story:`RAM forgets everything when the power goes off. A <strong>disk</strong> keeps data without power, so programs and saved data live there.
-    <p>A disk usually holds far more than RAM and costs less per gigabyte, but it is much slower. “Disk” includes hard drives and SSDs.</p>`,
-    label:'When the power goes off, RAM is emptied but the disk still holds Mia’s 100 coins',
-    figure:powerOff
-  },
-  {
-    topic:'Network card',
-    story:`The <strong>network card</strong> connects the computer to other computers, by cable or by Wi-Fi.
-    <p>When Mia opens the game, her phone sends a request across the network. The server’s network card receives it and later sends the reply back.</p>`,
-    label:'Mia’s phone sends a request to the server’s network card, which sends a reply back',
-    figure:network
-  },
-  {
     topic:'Working together',
-    story:`The parts are connected by a circuit board called the <strong>motherboard</strong>. To show Mia her balance, they work as a team.
-    <p>Her request arrives in RAM, her balance is read from disk into RAM, the CPU prepares the answer, and the network card sends it. The program itself was also loaded from disk into RAM.</p>`,
-    label:'The request arrives in RAM, the balance is read from disk, the CPU computes and the network card replies',
+    story:`To add two numbers, the parts work as a team. Input puts the numbers in memory. A core loads them, adds them and stores the result, and output shows it.
+    <p>In a real machine, the parts are connected by a circuit board called the <strong>motherboard</strong>.</p>`,
+    label:'Input puts two numbers in memory, the core adds them and stores the result, and output shows it',
     figure:together
   }
 ]);

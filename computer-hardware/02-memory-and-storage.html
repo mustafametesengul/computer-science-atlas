@@ -43,29 +43,9 @@ const step = (x,y,width,height,content,color) =>
   box(x,y,width,height,color) + text(x+width/2,y+height/2+5,content,'flow');
 
 function pyramid() {
-  return [['Registers','var(--up)'],['CPU cache','var(--up)'],['RAM','var(--read)'],['SSD','var(--write)'],['Hard drive','var(--write)']]
-    .map(([name,color],i)=>reveal(i,step(190-i*40,14+i*64,160+i*80,54,name,color))).join('') +
+  return [['Registers','var(--up)'],['Caches','var(--up)'],['RAM','var(--read)'],['SSD','var(--write)'],['Hard drive','var(--write)']]
+    .map(([name,color],i)=>step(190-i*40,14+i*64,160+i*80,54,name,color)).join('') +
     text(270,356,'faster above, bigger below','cell','var(--muted)');
-}
-
-function registers() {
-  return box(50,30,440,240,'var(--up)','none') + text(270,66,'CPU core','','var(--up)') +
-    reveal(0,card(80,96,110,100,'R1','100')) +
-    reveal(1,card(215,96,110,100,'R2','20')) +
-    reveal(2,card(350,96,110,100,'R3','120')) +
-    text(270,240,'only a few, each holding one number','cell','var(--muted)') +
-    reveal(2,text(270,330,'100 + 20 = 120','value','var(--up)'));
-}
-
-function caches() {
-  return [
-    ['CPU core','var(--up)'],
-    ['L1 cache: smallest, fastest','var(--blue)'],
-    ['L2 cache: bigger, a bit slower','var(--blue)'],
-    ['L3 cache: shared by the cores','var(--blue)'],
-    ['RAM: biggest, slowest','var(--read)']
-  ].map(([name,color],i)=>reveal(i,
-    (i ? pointer([[270,i*74-8],[270,i*74+11]]) : '') + step(110,12+i*74,320,54,name,color))).join('');
 }
 
 function distances() {
@@ -78,89 +58,58 @@ function distances() {
       ['Hard drive','about 10 ms','4 months']
     ].map(([place,real,scaled],i)=>{
       const y = 54+i*68;
-      return reveal(i,box(20,y,500,56) + text(100,y+33,place,'flow') + text(264,y+33,real,'cell') +
-        text(432,y+34,scaled,'flow',i<2 ? 'var(--up)' : 'var(--write)'));
+      return box(20,y,500,56) + text(100,y+33,place,'flow') + text(264,y+33,real,'cell') +
+        text(432,y+34,scaled,'flow',i<2 ? 'var(--up)' : 'var(--write)');
     }).join('') +
     text(270,354,'rough, typical figures for one small read','cell','var(--muted)');
 }
 
-function volatility() {
-  const column = (x,title,names,color) => box(x,30,236,280,color) + text(x+118,68,title,'',color) +
-    names.map((name,i)=>text(x+118,124+i*52,name,'flow')).join('');
-  return reveal(0,column(20,'Forgets',['Registers','CPU cache','RAM'],'var(--down)')) +
-    reveal(1,column(284,'Keeps',['SSD','Hard drive'],'var(--up)')) +
-    text(270,348,'What happens when the power goes off','flow','var(--muted)');
-}
-
-function drives() {
-  return box(20,16,240,342) + text(140,48,'Hard drive') +
-    reveal(0,'<circle cx="130" cy="184" r="92" fill="#111827" stroke="var(--write)" stroke-width="2"/>' +
-      '<circle cx="130" cy="184" r="20" fill="none" stroke="var(--write)" stroke-width="2"/>' +
-      '<path d="M234 286L166 208" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>' +
-      '<circle cx="234" cy="286" r="10" fill="var(--ink)"/>' +
-      text(140,330,'spinning disk, moving arm','cell','var(--muted)')) +
-    box(280,16,240,342) + text(400,48,'SSD') +
-    reveal(1,[0,1,2,3,4,5].map(i=>box(308+(i%2)*104,84+Math.floor(i/2)*72,80,56,'var(--up)',tint('var(--up)'))).join('') +
-      text(400,330,'chips, no moving parts','cell','var(--muted)'));
-}
-
-function swapping() {
-  return card(30,40,210,120,'RAM','full','var(--down)') +
-    card(300,40,210,120,'Disk','spare room','var(--write)') +
-    reveal(0,pointer([[240,76],[299,76]],'var(--write)') + text(270,206,'unused data moves out to disk','flow','var(--write)')) +
-    reveal(1,pointer([[300,124],[241,124]],'var(--read)') + text(270,246,'and comes back when needed','flow','var(--read)')) +
-    reveal(2,text(270,320,'Much slower than using RAM','flow','var(--down)'));
+function addresses() {
+  return text(270,70,'Memory: numbered slots') +
+    [20,22,42,0].map((value,i)=>{
+      const x = 66+i*104;
+      return text(x+48,142,4000+i,'cell','var(--muted)') + box(x,158,96,88,'var(--read)') +
+        text(x+48,210,value,'flow');
+    }).join('') +
+    text(270,300,'The number above a slot is its address','flow','var(--read)');
 }
 
 startChapter([
   {
-    topic:'Why several kinds?',
-    story:`It would be simple to have one huge, super fast memory that never forgets. Today’s technology can’t give us that at a sensible price.
-    <p>So computers combine several kinds. In general, the faster a kind is, the less of it we can afford, and the closer it sits to the CPU.</p>`,
-    label:'From fastest and smallest to slowest and biggest: registers, CPU cache, RAM, SSD and hard drive',
+    topic:'One job, different speeds',
+    story:`From a program’s point of view, registers, caches, RAM and disks all do one job: they hold data.
+    <p>No single kind is fast, large and cheap at once, so computers combine them. The faster a kind is, the less of it there is, and the closer it sits to the core.</p>`,
+    label:'From fastest and smallest to slowest and biggest: registers, caches, RAM, SSD and hard drive',
     figure:pyramid
   },
   {
-    topic:'Registers',
-    story:`<strong>Registers</strong> are tiny storage places inside each CPU core. They are the fastest of all.
-    <p>They hold the values the CPU is working on at this moment. To add Mia’s 20 coins to her 100, the CPU first brings both numbers into registers.</p>`,
-    label:'Three registers in a CPU core holding 100, 20 and the result 120',
-    figure:registers
+    topic:'Addresses',
+    story:`We can picture memory as a long row of slots, one byte each. Every slot has a number, its <strong>address</strong>, which a program uses to read or write it.
+    <p>A disk works in larger blocks, often thousands of bytes at a time, but the idea is the same.</p>`,
+    label:'Four memory slots with addresses 4000 to 4003 holding 20, 22, 42 and 0',
+    figure:addresses
   },
   {
-    topic:'CPU caches',
-    story:`Fetching from RAM takes a long time for a CPU. So it keeps copies of recently used data in small, fast memories called <strong>caches</strong>, usually in levels named L1, L2 and L3.
-    <p>The CPU looks in the caches first. Finding the data there is a <strong>cache hit</strong>. Having to go on to RAM is a <strong>cache miss</strong>.</p>`,
-    label:'The CPU core looks in the L1, L2 and L3 caches before going to RAM',
-    figure:caches
+    topic:'Registers and caches',
+    story:`A core computes with values in its <strong>registers</strong>, a few tiny slots inside it.
+    <p>Going to RAM is slow for a core, so it keeps copies of recently used data in small, fast <strong>caches</strong> (L1, L2 and L3). Finding data there is a <strong>cache hit</strong>. Having to go on to RAM is a <strong>cache miss</strong>.</p>`
   },
   {
     topic:'How far apart?',
-    story:`The speed differences are enormous. A nanosecond (ns) is a billionth of a second, too short to imagine.
-    <p>Pretend a cache read took one second. Then RAM would take minutes, an SSD about a day and a hard drive months. That’s why programs try hard to avoid going to disk.</p>`,
+    story:`The speed differences are enormous. If a cache read took one second, RAM would take minutes, an SSD about a day and a hard drive months.
+    <p>That’s why programs try hard to keep the data they need close to the core.</p>`,
     label:'Typical read times: cache about 1 nanosecond, RAM 100 nanoseconds, SSD 100 microseconds, hard drive 10 milliseconds',
     figure:distances
   },
   {
-    topic:'What survives?',
-    story:`Registers, caches and RAM are <strong>volatile</strong>: they forget when the power goes off. SSDs and hard drives are <strong>persistent</strong>: they keep their data.
-    <p>We often say <strong>memory</strong> for the volatile kinds and <strong>storage</strong> for the persistent ones. Mia’s balance isn’t safe until it reaches storage.</p>`,
-    label:'Registers, caches and RAM forget without power, while SSDs and hard drives keep data',
-    figure:volatility
-  },
-  {
-    topic:'Hard drives and SSDs',
-    story:`A <strong>hard drive</strong> records data on spinning disks. To read something, an arm has to move to the right spot, so jumping around is slow.
-    <p>A <strong>solid-state drive</strong> (SSD) stores data in chips with no moving parts. It is much faster, especially for scattered reads.</p>`,
-    label:'A hard drive has a spinning disk and a moving arm, while an SSD has memory chips',
-    figure:drives
+    topic:'Surviving power off',
+    story:`Registers, caches and RAM are <strong>volatile</strong>: they forget when the power goes off. SSDs and hard drives are <strong>persistent</strong>. We call the first kind <strong>memory</strong> and the second <strong>storage</strong>.
+    <p>Physically, storage is connected like an I/O device, so its data is copied into RAM before a core can work on it.</p>`
   },
   {
     topic:'When RAM runs out',
-    story:`Programs may want more memory than the computer has. The operating system, the software that manages the computer, can then move data that isn’t being used to disk. This is often called <strong>swapping</strong>.
-    <p>It keeps things running, but if active data keeps moving back and forth, the computer slows to a crawl.</p>`,
-    label:'When RAM is full, unused data moves to disk and comes back when needed',
-    figure:swapping
+    story:`If programs need more memory than there is RAM, the operating system can move unused data to disk and bring it back later. This is <strong>swapping</strong>.
+    <p>The programs compute the same results, just more slowly. If data in active use keeps moving back and forth, the computer slows to a crawl.</p>`
   }
 ]);
 </script>

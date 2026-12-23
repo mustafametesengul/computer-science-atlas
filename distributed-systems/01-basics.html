@@ -48,16 +48,9 @@ const balanceTable = `
 
 startChapter([
   {
-    topic:'What are we building?',
-    story:`Imagine we’re making an online game. Players can buy coins and spend them on items. We’ll build the part of the game that remembers how many coins each player has.
-    <p>Say Mia buys <strong>100 coins</strong> and closes the game without spending any. When she comes back the next day, the game should still show 100. That number is her <strong>balance</strong>. Our job is to save it and look it up when she returns.</p>`,
-    status:'Player balances', detail:'Mia has 100 coins and Leo has 40',
-    diagram:()=>balanceTable
-  },
-  {
-    topic:'What is a database?',
-    story:`The <strong>database</strong> is the software that stores and updates the records in this table. It keeps one record for each player’s coin balance.
-    <p>When Mia checks her coins, the game <strong>reads</strong> her balance from the database. When she buys coins, the game <strong>writes</strong> a new balance. Reading looks up a value; writing changes it.</p>`,
+    topic:'Our example',
+    story:`Take an online game where players buy coins. Throughout this course, we’ll build the part that remembers each player’s <strong>balance</strong>.
+    <p>A <strong>database</strong> stores it. Looking up a balance is a <strong>read</strong>, and changing it is a <strong>write</strong>.</p>`,
     status:'Player balances', detail:'The database stores the player balance table. Mia has 100 coins and Leo has 40',
     diagram:()=>`
       <path d="M163 151H192" stroke="var(--muted)" stroke-width="2"/>
@@ -66,17 +59,17 @@ startChapter([
       ${balanceTable}`
   },
   {
-    topic:'What is a disk?',
-    story:`A <strong>disk</strong> stores data even when the power is off. Here we use “disk” to mean storage like a hard drive or an SSD.
-    <p>When Mia buys coins, the game asks the database to update her balance. The database saves it to disk before the game confirms the purchase. That way, the database can look it up again after a restart.</p>`,
+    topic:'Saving to disk',
+    story:`When Mia buys <strong>100 coins</strong>, the database saves her new balance to disk before the game confirms the purchase.
+    <p>A disk keeps data without power, so the balance is still there after a restart.</p>`,
     operation:'Write', status:'Database saves to disk before confirming the purchase', before:0, after:100,
     diagram:balance=>`${database(270,'Database',balance)}
       <text class="flow" id="disk-status" x="414" y="156" style="fill:var(--muted)"></text>`
   },
   {
     topic:'One copy on disk',
-    story:`In our game, each database runs on its own computer and saves data to that computer’s disk.
-    <p>For now, we have <strong>just one database</strong>. If its disk breaks, where will the game get Mia’s balance? That’s the problem we’ll tackle next.</p>`,
+    story:`For now, we have <strong>just one database</strong>, on one computer with one disk.
+    <p>If that disk breaks, where will the game get Mia’s balance? That’s the problem we’ll tackle next.</p>`,
     status:'One copy on disk', detail:'The database saves Mia’s 100-coin balance to one disk',
     diagram:()=>database(270,'Database',100)
   }

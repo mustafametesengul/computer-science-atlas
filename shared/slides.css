@@ -65,7 +65,7 @@ a.primary { background:var(--blue); border-color:var(--blue); color:var(--paper)
 :is(button:not(:disabled),a.primary,.chapter-index-link,.previous-chapter):active { box-shadow:0 1px 0 var(--button-depth,transparent) }
 @media(hover:hover) {
   .course-brand:hover { color:var(--blue) }
-  :is(.course-grid,.chapter-list) a:hover { background:#1b2437; border-color:#827ca4 }
+  :is(.course-grid,.chapter-list) a:hover { background:#1b2437; border-color:#625991; box-shadow:0 0 0 1px #625991 }
   .primary:not(:disabled):hover { background:#c3b7ff; border-color:#c3b7ff }
   #back:hover,.chapter-index-link:hover,.previous-chapter:hover { background:#181e30; border-color:#827ca4 }
   nav button:hover::before { background:#9187cc }
@@ -88,6 +88,8 @@ svg .cell { font:13px ui-monospace,Consolas,monospace; letter-spacing:0; text-tr
 .packet { stroke:var(--paper); stroke-width:2 }
 footer { display:grid; grid-template:"back progress next" / 1fr auto 1fr; align-items:center; gap:12px; padding:20px 0; border-top:1px solid var(--line) }
 .chapter-deck[hidden],footer[hidden],#previous-chapter:disabled { display:none }
+.chapter-deck.text-only { grid-template-columns:minmax(0,36rem); justify-content:center }
+.text-only aside { display:none }
 #back,#previous-chapter { grid-area:back; justify-self:start }
 .slide-position { grid-area:progress; min-width:0 }
 #next,#next-chapter { grid-area:next; justify-self:end }
@@ -105,7 +107,7 @@ nav button[aria-current]::before { background:var(--blue) }
   .course-brand { transition:opacity .14s ease-out }
   .course-brand:active { transition-duration:.08s }
   ::view-transition-group(*) { animation-duration:.15s }
-  :is(.course-grid,.chapter-list) a { transition:background-color .12s,border-color .12s }
+  :is(.course-grid,.chapter-list) a { transition:background-color .12s,border-color .12s,box-shadow .12s }
   .mouth { transition:transform .45s ease-in-out }
   .worry { transition:opacity .4s ease-in }
   :is(button:not(:disabled),a.primary,.chapter-index-link,.previous-chapter) { transition:background-color .2s,color .2s,border-color .2s,transform .14s ease-out,box-shadow .14s ease-out }

@@ -40,14 +40,14 @@
 <script src="../shared/figures.js"></script>
 <script>
 function layers() {
-  return reveal(0,box(170,14,200,40,'var(--read)') + text(270,39,'Mia’s query','flow')) + [
+  return box(170,14,200,40,'var(--read)') + text(270,39,'Query','flow') + [
     ['Transport','receives the request'],
     ['Query processor','checks it and picks a plan'],
     ['Execution engine','runs the plan'],
     ['Storage engine','reads and writes the data']
   ].map(([title,detail],i)=>{
     const y = 84+i*72;
-    return reveal(i+1,pointer([[270,y-(i?14:30)],[270,y-1]]) + card(70,y,400,58,title,detail,'var(--blue)'));
+    return pointer([[270,y-(i?14:30)],[270,y-1]]) + card(70,y,400,58,title,detail,'var(--blue)');
   }).join('');
 }
 
@@ -63,11 +63,11 @@ function storageLayout(highlightCoins) {
   }).join('');
   const groups = (labels,y) => labels.map((label,i)=>
     box(27+i*162,y-20,160,28,'transparent','transparent') + text(108+i*162,y,label,'cell','var(--muted)')).join('');
-  return text(270,34,'Add up everyone’s coins','flow') +
+  return text(270,34,'Add up all balances','flow') +
     text(270,82,'Rows: loads 9 values') +
     cells(rows.flat(),96,i=>i) + groups(['Mia’s row','Leo’s row','Ada’s row'],164) +
     text(270,232,'Columns: loads 3 values') +
-    cells(columns.flat(),246,i=>i<6 ? false : i-6) + groups(['ids','names','coins'],314) +
+    cells(columns.flat(),246,i=>i<6 ? false : i-6) + groups(['ids','names','balances'],314) +
     (highlightCoins || '');
 }
 
@@ -87,9 +87,9 @@ function heapLookup() {
     entry(110,'Ada → page 2') + entry(165,'Leo → page 1') + entry(220,'Mia → page 1') +
     box(300,24,220,332) + text(410,50,'Data file') +
     box(316,66,188,152) + text(410,90,'Page 1','cell','var(--muted)') +
-    record(104,'Leo · 40 coins') + record(160,'Mia · 120 coins') +
+    record(104,'Leo · 40') + record(160,'Mia · 120') +
     box(316,234,188,104) + text(410,258,'Page 2','cell','var(--muted)') +
-    record(276,'Ada · 75 coins') +
+    record(276,'Ada · 75') +
     reveal(0,text(115,36,'Find Mia','flow','var(--read)')) +
     reveal(1,box(36,220,158,38,'var(--read)','none')) +
     reveal(2,pointer([[194,239],[255,239],[255,179],[332,179]],'var(--read)')) +
@@ -99,15 +99,15 @@ function heapLookup() {
 function secondaryIndex() {
   const note = (y,content,color) => text(270,y,content,'flow',color);
   return text(270,30,'a) Point straight to the data') +
-    reveal(0,card(20,50,170,66,'Name index','Mia → offset 42','var(--read)')) +
-    reveal(1,pointer([[190,83],[389,83]],'var(--read)') + card(390,50,130,66,'Data file','Mia · 120','var(--read)')) +
+    card(20,50,170,66,'Name index','Mia → offset 42','var(--read)') +
+    pointer([[190,83],[389,83]],'var(--read)') + card(390,50,130,66,'Data file','Mia · 120','var(--read)') +
     note(142,'Fewer steps to read','var(--up)') +
     note(164,'Record moves: update every index','var(--write)') +
     '<path d="M20 188H520" stroke="var(--line)"/>' +
     text(270,220,'b) Go through the primary index') +
-    reveal(0,card(20,240,140,66,'Name index','Mia → id 1','var(--read)')) +
-    reveal(1,pointer([[160,273],[191,273]],'var(--read)') + card(192,240,164,66,'Primary index','id 1 → offset 42','var(--read)')) +
-    reveal(2,pointer([[356,273],[389,273]],'var(--read)') + card(390,240,130,66,'Data file','Mia · 120','var(--read)')) +
+    card(20,240,140,66,'Name index','Mia → id 1','var(--read)') +
+    pointer([[160,273],[191,273]],'var(--read)') + card(192,240,164,66,'Primary index','id 1 → offset 42','var(--read)') +
+    pointer([[356,273],[389,273]],'var(--read)') + card(390,240,130,66,'Data file','Mia · 120','var(--read)') +
     note(332,'One extra lookup to read','var(--write)') +
     note(354,'Record moves: update the primary only','var(--up)');
 }
@@ -132,14 +132,14 @@ startChapter([
   {
     topic:'Inside a database',
     story:`A <strong>database management system</strong> stores data and answers requests about it. Most are built from similar layers, though real products blur the lines.
-    <p>When Mia checks her coins in our game, her <strong>query</strong> travels down these layers. The execution engine can also ask other computers for help.</p>`,
+    <p>A <strong>query</strong> travels down these layers. The execution engine can also ask other computers for help.</p>`,
     label:'A query passes through the transport layer, query processor, execution engine and storage engine',
     figure:layers
   },
   {
     topic:'The storage engine',
     story:`The <strong>storage engine</strong> keeps and retrieves the data. Each of its parts has one job.
-    <p>The transaction and lock managers together provide <strong>concurrency control</strong>: many players can act at once without damaging the data. Access methods include heap files, B-Trees and LSM Trees.</p>`,
+    <p>The transaction and lock managers together provide <strong>concurrency control</strong>: many clients can act at once without damaging the data. Access methods include heap files, B-Trees and LSM Trees.</p>`,
     label:'The storage engine contains transaction, lock, buffer and recovery managers, and access methods',
     figure:()=>box(20,16,500,342,'var(--blue)','none') + text(270,42,'Storage engine','','var(--blue)') +
       card(40,60,220,82,'Transaction manager','keeps changes valid') +
@@ -151,44 +151,35 @@ startChapter([
   {
     topic:'Memory or disk',
     story:`One way to group databases is by where data mainly lives. An <strong>in-memory database</strong> keeps it in RAM and uses the disk for recovery. A <strong>disk-based database</strong> keeps it on disk and uses RAM as a cache.
-    <p>They are built differently. An in-memory database isn’t just a disk database with a huge cache.</p>`,
-    label:'RAM is faster and costs more but loses data without power. Disk is slower, costs less and keeps data',
-    figure:()=>[
-      [24,'In-memory','RAM','Much faster','Costs more','Forgets when','power is lost','var(--down)','Disk: recovery'],
-      [280,'Disk-based','Disk','Much slower','Costs less','Keeps data','without power','var(--up)','RAM: cache']
-    ].map(([x,title,place,speed,cost,first,second,color,other])=>
-      box(x,30,236,314) + text(x+118,62,title) + text(x+118,108,place,'value','var(--blue)') +
-      text(x+118,162,speed,'flow') + text(x+118,200,cost,'flow') +
-      text(x+118,240,first,'flow',color) + text(x+118,262,second,'flow',color) +
-      text(x+118,316,other,'cell','var(--muted)')).join('')
+    <p>They are built differently. An in-memory database isn’t just a disk database with a huge cache.</p>`
   },
   {
     topic:'Staying durable in memory',
-    story:`RAM forgets when the power goes off. So a purchase isn’t complete until an in-memory database has written it to a <strong>log</strong> on disk.
+    story:`RAM forgets when the power goes off. So a write isn’t complete until an in-memory database has recorded it in a <strong>log</strong> on disk.
     <p>Later, it applies logged changes to a backup copy in batches. This <strong>checkpointing</strong> lets it discard older log entries. After a crash, it loads the backup and replays the newer ones.</p>`,
-    label:'A purchase is written to a log on disk and applied to RAM. Batches from the log later update a backup on disk',
-    figure:()=>reveal(0,box(170,14,200,42,'var(--write)') + text(270,40,'Mia buys 20','flow')) +
+    label:'A write is added to a log on disk and applied to RAM. Batches from the log later update a backup on disk',
+    figure:()=>reveal(0,box(170,14,200,42,'var(--write)') + text(270,40,'x = x + 20','flow')) +
       reveal(1,pointer([[170,35],[134,35],[134,109]],'var(--write)') + card(24,110,220,90,'1 · Log on disk','+100, +20')) +
-      reveal(2,pointer([[244,155],[295,155]],'var(--write)') + card(296,110,220,90,'2 · RAM','Mia: 120') +
+      reveal(2,pointer([[244,155],[295,155]],'var(--write)') + card(296,110,220,90,'2 · RAM','x = 120') +
         text(406,226,'then confirm','flow','var(--up)')) +
       reveal(3,pointer([[134,200],[134,311],[159,311]]) + text(188,240,'in batches','cell','var(--muted)') +
-        card(160,266,220,90,'3 · Backup on disk','Mia: 120')) +
+        card(160,266,220,90,'3 · Backup on disk','x = 120')) +
       reveal(4,text(456,292,'4 · Trim','flow','var(--up)') + text(456,316,'the old log','flow','var(--up)'))
   },
   {
     topic:'Rows or columns',
     story:`A <strong>row-oriented</strong> database keeps each record’s values together. That suits reading or writing whole records, as in everyday transactions (OLTP).
     <p>A <strong>column-oriented</strong> database keeps each column’s values together. That suits totals and averages (OLAP), and values of one type compress well.</p>`,
-    label:'To add up coins, the row layout loads all nine values while the column layout loads only the three coin values',
+    label:'To add up balances, the row layout loads all nine values while the column layout loads only the three balance values',
     figure:storageLayout
   },
   {
     topic:'Wide column stores',
     story:`Despite the similar name, a <strong>wide column store</strong> such as Bigtable or HBase is not a column-oriented database.
-    <p>It groups related columns into <strong>column families</strong> and stores each family separately. Inside a family, data is sorted by row key, so one player’s data stays together. Values can have several timestamped versions.</p>`,
+    <p>It groups related columns into <strong>column families</strong> and stores each family separately. Inside a family, data is sorted by row key, so one user’s data stays together. Values can have several timestamped versions.</p>`,
     label:'Two column families, profile and balance, stored as separate tables sorted by row key and time',
     figure:()=>familyTable(30,'profile',[['leo','t1','name','Leo'],['mia','t1','name','Mia'],['mia','t2','city','Oslo']]) +
-      familyTable(200,'balance',[['leo','t1','coins','40'],['mia','t1','coins','100'],['mia','t2','coins','120']])
+      familyTable(200,'balance',[['leo','t1','amount','40'],['mia','t1','amount','100'],['mia','t2','amount','120']])
   },
   {
     topic:'Data and index files',
@@ -199,7 +190,7 @@ startChapter([
   },
   {
     topic:'Primary and secondary indexes',
-    story:`The <strong>primary index</strong> usually uses the primary key, such as a player’s id. A <strong>secondary index</strong> finds records another way, such as by name.
+    story:`The <strong>primary index</strong> usually uses the primary key, such as a user’s id. A <strong>secondary index</strong> finds records another way, such as by name.
     <p>It can point straight to the record, or to its primary key, as MySQL’s InnoDB does. A hybrid stores both.</p>`,
     label:'A secondary index can point directly to data, or go through the primary index',
     figure:secondaryIndex
@@ -214,17 +205,7 @@ startChapter([
   {
     topic:'Three big choices',
     story:`Storage structures mostly differ in three choices: <strong>buffering</strong>, <strong>immutability</strong> and <strong>ordering</strong>.
-    <p>B-Trees are usually updated in place, while LSM Trees are immutable. The line isn’t strict: Bw-Trees are inspired by B-Trees but are immutable. We can ask these three questions about any structure.</p>`,
-    label:'Three storage design choices: buffering, immutability and ordering',
-    figure:()=>[
-      ['Buffering','Collect in memory before writing?','extra buffers can save disk work'],
-      ['Immutability','Change in place, or write anew?','in place · append-only · copy-on-write'],
-      ['Ordering','Keep records sorted by key?','sorted: fast ranges · unsorted: fast writes']
-    ].map(([title,question,options],i)=>{
-      const y = 20+i*114;
-      return box(30,y,480,104,'var(--blue)') + text(270,y+28,title,'','var(--blue)') +
-        text(270,y+58,question,'flow') + text(270,y+84,options,'cell','var(--muted)');
-    }).join('')
+    <p>B-Trees are usually updated in place, while LSM Trees are immutable. The line isn’t strict: Bw-Trees are inspired by B-Trees but are immutable. We can ask these three questions about any structure: collect writes in memory first? Change data in place or write it anew? Keep records sorted by key?</p>`
   }
 ]);
 </script>
