@@ -65,7 +65,7 @@ a.primary { background:var(--blue); border-color:var(--blue); color:var(--paper)
 :is(button:not(:disabled),a.primary,.chapter-index-link,.previous-chapter):active { box-shadow:0 1px 0 var(--button-depth,transparent) }
 @media(hover:hover) {
   .course-brand:hover { color:var(--blue) }
-  :is(.course-grid,.chapter-list) a:hover { background:#1b2437; border-color:#625991; box-shadow:0 0 0 1px #625991 }
+  :is(.course-grid,.chapter-list) a:hover { background:#1b2437; border-color:#827ca4; box-shadow:0 0 0 1px #827ca4 }
   .primary:not(:disabled):hover { background:#c3b7ff; border-color:#c3b7ff }
   #back:hover,.chapter-index-link:hover,.previous-chapter:hover { background:#181e30; border-color:#827ca4 }
   nav button:hover::before { background:#9187cc }
