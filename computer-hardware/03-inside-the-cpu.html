@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside the CPU · Computer hardware</title>
+<link rel="stylesheet" href="../shared/slides.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script src="../shared/page-transitions.js"></script>
+<header>
+  <h1><a class="course-brand" href="index.html">
+    <svg class="icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="6" y="6" width="20" height="15" rx="3"/><path class="line" d="M3 26h26"/>
+    </svg>
+    Computer hardware
+  </a></h1>
+  <h2 class="chapter-title">3 · Inside the CPU</h2>
+  <a class="chapter-index-link" href="index.html#chapters">All chapters</a>
+</header>
+<main class="chapter-deck" hidden>
+  <section id="lesson">
+    <div id="story" tabindex="-1"></div>
+    <button class="primary" id="play" aria-controls="scene">Play animation</button>
+  </section>
+  <aside aria-label="Diagram">
+    <div id="scene"></div>
+  </aside>
+</main>
+<footer hidden>
+  <button id="back">Back</button>
+  <a class="previous-chapter" id="previous-chapter" href="02-memory-and-storage.html#last-slide" hidden>Previous chapter</a>
+  <button class="primary" id="next">Next</button>
+  <a class="primary" id="next-chapter" href="../processes-and-threads/index.html" hidden>Next course</a>
+  <div class="slide-position">
+    <div class="tag" id="progress"></div>
+    <nav aria-label="Slides"></nav>
+  </div>
+</footer>
+<noscript><p>Enable JavaScript to view the interactive slides.</p></noscript>
+<script src="../shared/slides.js"></script>
+<script src="../shared/figures.js"></script>
+<script>
+const step = (x,y,width,height,content,color) =>
+  box(x,y,width,height,color) + text(x+width/2,y+height/2+5,content,'cell');
+
+function instructions() {
+  return text(270,42,'To add 20 coins','flow') +
+    ['load the balance from RAM into R1','add 20 to R1','store R1 back in RAM'].map((content,i)=>
+      reveal(i,(i ? pointer([[270,i*90+50],[270,i*90+75]]) : '') +
+        step(90,76+i*90,360,64,content,'var(--blue)'))).join('') +
+    text(270,350,'R1 is a register','cell','var(--muted)');
+}
+
+function cycle() {
+  return reveal(0,card(180,20,180,90,'Fetch','get the instruction','var(--blue)')) +
+    reveal(1,pointer([[360,65],[435,65],[435,249]]) + card(344,250,182,90,'Decode','what does it say?','var(--write)')) +
+    reveal(2,pointer([[344,295],[197,295]]) + card(14,250,182,90,'Execute','do it','var(--up)')) +
+    reveal(3,pointer([[105,250],[105,65],[179,65]]) + text(270,186,'then repeat','flow'));
+}
+
+function clock() {
+  const ticks = [0,1,2,3,4,5];
+  return text(270,56,'One tick is one clock cycle','flow') +
+    ticks.map(i=>{
+      const x = 30+i*80;
+      return reveal(i,`<path d="M${x} 180H${x+20}V110H${x+60}V180H${x+80}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round"/>` +
+        text(x+40,212,i+1,'cell','var(--muted)'));
+    }).join('') +
+    text(270,278,'3 GHz = 3 billion cycles a second','flow','var(--up)');
+}
+
+function cores() {
+  return box(14,14,512,268,'var(--blue)','none') + text(270,44,'CPU chip','','var(--blue)') +
+    [0,1,2,3].map(i=>{
+      const x = 30+i*122;
+      return reveal(i,box(x,62,114,140,'var(--up)') + text(x+57,94,`Core ${i+1}`) +
+        text(x+57,136,'registers','cell') + text(x+57,172,'L1 · L2','cell'));
+    }).join('') +
+    step(30,218,480,48,'shared L3 cache','var(--line)') +
+    pointer([[270,282],[270,307]]) + step(120,308,300,50,'RAM, outside the chip','var(--read)');
+}
+
+function logicalCores() {
+  return box(60,16,420,248,'var(--up)','none') + text(270,48,'1 physical core','','var(--up)') +
+    reveal(1,card(82,66,180,86,'Thread slot A','own registers','var(--blue)')) +
+    reveal(2,card(278,66,180,86,'Thread slot B','own registers','var(--write)')) +
+    reveal(0,step(82,180,376,64,'shared: the parts that do the work','var(--line)')) +
+    pointer([[172,152],[172,179]]) + pointer([[368,152],[368,179]]) +
+    reveal(3,pointer([[270,295],[270,265]]) + card(130,296,280,66,'OS sees','2 logical cores'));
+}
+
+function speedUp() {
+  const bar = (y,title,width,color) =>
+    text(270,y,title,'flow') + box(30,y+14,width,46,color,tint(color));
+  return reveal(0,bar(34,'1 core, 1 thread',240,'var(--blue)')) +
+    reveal(1,bar(134,'1 core, 2 logical cores',300,'var(--write)')) +
+    reveal(2,bar(234,'2 physical cores',480,'var(--up)')) +
+    text(270,338,'Work done in the same time','cell','var(--muted)') +
+    text(270,362,'rough illustration: it depends on the program','cell','var(--muted)');
+}
+
+function specSheet() {
+  return box(40,16,460,300) + text(270,56,'“4 cores, 8 threads”','flow') +
+    [0,1,2,3].map(i=>{
+      const x = 66+i*106;
+      return reveal(0,box(x,86,90,148,'var(--up)') + text(x+45,112,'Core','cell')) +
+        reveal(1,step(x+10,126,70,42,'A','var(--blue)') + step(x+10,178,70,42,'B','var(--write)'));
+    }).join('') +
+    reveal(0,text(270,268,'4 physical cores','flow','var(--up)')) +
+    reveal(1,text(270,296,'8 logical cores','flow','var(--blue)')) +
+    text(270,350,'Windows: Task Manager → Performance → CPU','cell','var(--muted)');
+}
+
+function recap() {
+  return card(12,40,150,96,'Hardware','CPU, RAM, disk','var(--blue)') +
+    reveal(0,pointer([[162,88],[194,88]]) + card(195,40,150,96,'OS','shares it out','var(--write)')) +
+    reveal(1,pointer([[345,88],[377,88]]) + card(378,40,150,96,'Programs','our game','var(--up)')) +
+    reveal(2,text(270,210,'Next: what happens when','flow') +
+      text(270,240,'a program starts running?','flow'));
+}
+
+startChapter([
+  {
+    topic:'Instructions',
+    story:`A program is, in the end, a long list of <strong>instructions</strong> that the CPU understands. Each one does something very small.
+    <p>Adding 20 coins to Mia’s balance might take three: load the number from RAM into a register, add to it, and store it back.</p>`,
+    label:'Three instructions: load the balance into a register, add 20, and store it back',
+    figure:instructions
+  },
+  {
+    topic:'Fetch, decode, execute',
+    story:`The CPU repeats the same cycle all the time. It <strong>fetches</strong> the next instruction from memory, <strong>decodes</strong> what it asks for and <strong>executes</strong> it.
+    <p>A special register, the <strong>program counter</strong>, remembers where the next instruction is. Real CPUs work on many instructions at once, but the idea is the same.</p>`,
+    label:'The CPU fetches, decodes and executes an instruction, then repeats',
+    figure:cycle
+  },
+  {
+    topic:'Clock speed',
+    story:`A <strong>clock</strong> inside the computer ticks to keep the CPU’s steps in time. Its speed is measured in gigahertz (GHz), billions of ticks per second.
+    <p>An instruction can take one or many ticks, and several can overlap. So a higher clock speed helps, but it isn’t the whole story.</p>`,
+    label:'A clock signal with six ticks. 3 GHz means 3 billion cycles a second',
+    figure:clock
+  },
+  {
+    topic:'Cores',
+    story:`A <strong>core</strong> is a complete worker inside the CPU. It has its own registers and can run its own fetch, decode and execute cycle.
+    <p>Most CPUs today have several cores on one chip, so they can run several things at exactly the same time. They usually share some cache and all the RAM.</p>`,
+    label:'A CPU chip with four cores, each with registers and caches, sharing an L3 cache and RAM',
+    figure:cores
+  },
+  {
+    topic:'Logical cores',
+    story:`A core often has to wait, for example for data from RAM. To waste less time, many cores can keep the state of <strong>two threads</strong> (two streams of instructions) at once and share their working parts between them.
+    <p>The operating system sees each as a separate <strong>logical core</strong>. This is called <strong>simultaneous multithreading</strong>. Intel’s name for it is Hyper-Threading.</p>`,
+    label:'One physical core with two sets of registers and shared working parts appears as two logical cores',
+    figure:logicalCores
+  },
+  {
+    topic:'Not twice as fast',
+    story:`Two logical cores are not as good as two real ones. They share one set of working parts, so they sometimes have to wait for each other.
+    <p>The gain is often much less than double, and for some programs there is none. Another <strong>physical core</strong> usually helps far more.</p>`,
+    label:'Two logical cores on one core do somewhat more work than one, but much less than two physical cores',
+    figure:speedUp
+  },
+  {
+    topic:'Reading a spec',
+    story:`A CPU described as <strong>“4 cores, 8 threads”</strong> has 4 physical cores that appear as 8 logical cores. “Threads” here means hardware slots, not the software threads that programs create.
+    <p>Not every CPU doubles up. Some mix faster and power-saving cores, and only some of those have two threads.</p>`,
+    label:'A CPU with four physical cores, each providing two logical cores',
+    figure:specSheet
+  },
+  {
+    topic:'What comes next?',
+    story:`We’ve met the parts: the CPU with its cores, several kinds of memory, storage and the network card.
+    <p>Many programs share these parts, and the operating system decides who gets what. Let’s see how in <a href="../processes-and-threads/index.html">Processes and threads</a>.</p>`,
+    label:'Hardware is shared out by the operating system among programs',
+    figure:recap
+  }
+]);
+</script>
+</html>

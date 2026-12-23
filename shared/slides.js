@@ -291,7 +291,10 @@ function startChapter(lessons) {
       window.scrollTo(0,0);
     }
   }
-  $('play').onclick = ()=>draw(lessons[step],true);
+  $('play').onclick = ()=>{
+    draw(lessons[step],true);
+    $('scene').scrollIntoView({block:'nearest',behavior:reducedMotion.matches?'auto':'smooth'});
+  };
   back.onclick = ()=>show(step-1);
   next.onclick = ()=>show(step+1);
   document.addEventListener('keydown',event=>{

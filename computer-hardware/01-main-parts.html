@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The main parts · Computer hardware</title>
+<link rel="stylesheet" href="../shared/slides.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script src="../shared/page-transitions.js"></script>
+<header>
+  <h1><a class="course-brand" href="index.html">
+    <svg class="icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="6" y="6" width="20" height="15" rx="3"/><path class="line" d="M3 26h26"/>
+    </svg>
+    Computer hardware
+  </a></h1>
+  <h2 class="chapter-title">1 · The main parts</h2>
+  <a class="chapter-index-link" href="index.html#chapters">All chapters</a>
+</header>
+<main class="chapter-deck" hidden>
+  <section id="lesson">
+    <div id="story" tabindex="-1"></div>
+    <button class="primary" id="play" aria-controls="scene">Play animation</button>
+  </section>
+  <aside aria-label="Diagram">
+    <div id="scene"></div>
+  </aside>
+</main>
+<footer hidden>
+  <button id="back">Back</button>
+  <button id="previous-chapter" disabled hidden>Previous chapter</button>
+  <button class="primary" id="next">Next</button>
+  <a class="primary" id="next-chapter" href="02-memory-and-storage.html" hidden>Next chapter</a>
+  <div class="slide-position">
+    <div class="tag" id="progress"></div>
+    <nav aria-label="Slides"></nav>
+  </div>
+</footer>
+<noscript><p>Enable JavaScript to view the interactive slides.</p></noscript>
+<script src="../shared/slides.js"></script>
+<script src="../shared/figures.js"></script>
+<script>
+const step = (x,y,width,height,content,color) =>
+  box(x,y,width,height,color) + text(x+width/2,y+height/2+5,content,'cell');
+
+function computer() {
+  return box(20,16,500,342,'var(--blue)','none') + text(270,48,'Server computer','','var(--blue)') +
+    reveal(0,card(46,74,214,116,'CPU','does the computing','var(--up)')) +
+    reveal(1,card(280,74,214,116,'RAM','working memory','var(--read)')) +
+    reveal(2,card(46,214,214,116,'Disk','keeps data','var(--write)')) +
+    reveal(3,card(280,214,214,116,'Network card','talks to others','var(--blue)'));
+}
+
+function processor() {
+  return card(150,16,240,96,'CPU','follows instructions','var(--up)') +
+    reveal(0,pointer([[270,112],[270,145]]) + step(110,146,320,52,'read Mia’s balance: 100')) +
+    reveal(1,pointer([[270,198],[270,221]]) + step(110,222,320,52,'add 20')) +
+    reveal(2,pointer([[270,274],[270,297]]) + step(110,298,320,52,'write down 120'));
+}
+
+function bits() {
+  const value = [0,1,1,0,0,1,0,0];
+  const x = i => 52+i*55;
+  return text(270,44,'1 byte = 8 bits','flow') +
+    reveal(0,value.map((bit,i)=>box(x(i),86,50,68) + text(x(i)+25,128,bit,'value')).join('')) +
+    reveal(1,value.map((bit,i)=>text(x(i)+25,184,128>>i,'cell','var(--muted)')).join('')) +
+    reveal(2,value.map((bit,i)=>bit ? box(x(i),86,50,68,'var(--up)',tint('var(--up)')) + text(x(i)+25,128,bit,'value') : '').join('') +
+      text(270,250,'64 + 32 + 4 = 100','value','var(--up)')) +
+    reveal(3,text(270,310,'Mia’s 100 coins, stored in one byte','flow','var(--muted)'));
+}
+
+function memory() {
+  return text(270,44,'RAM: numbered slots') +
+    ['M','i','a','100'].map((content,i)=>{
+      const x = 66+i*104;
+      return text(x+48,112,4000+i,'cell','var(--muted)') + box(x,128,96,88,'var(--read)') +
+        reveal(i,text(x+48,180,content,'flow'));
+    }).join('') +
+    reveal(4,text(222,250,'the name: 3 bytes','cell') + text(426,250,'coins: 1 byte','cell')) +
+    text(270,310,'The number on a slot is its address','flow','var(--read)');
+}
+
+function powerOff() {
+  return card(40,40,220,96,'RAM','Mia: 100','var(--read)') +
+    card(280,40,220,96,'Disk','Mia: 100','var(--write)') +
+    reveal(0,text(270,178,'Power goes off','flow','var(--down)') + pointer([[270,192],[270,226]],'var(--down)')) +
+    reveal(1,card(40,244,220,96,'RAM','empty','var(--down)')) +
+    reveal(2,card(280,244,220,96,'Disk','Mia: 100','var(--up)'));
+}
+
+function network() {
+  return card(16,120,160,116,'Mia’s phone','the game app') +
+    card(364,120,160,116,'Our server','network card','var(--blue)') +
+    reveal(0,pointer([[176,150],[363,150]],'var(--read)') + text(270,136,'request','flow','var(--read)')) +
+    reveal(1,pointer([[364,206],[177,206]],'var(--up)') + text(270,232,'reply','flow','var(--up)')) +
+    text(270,310,'Data travels in small packets','flow','var(--muted)');
+}
+
+function together() {
+  return card(175,16,190,84,'Network card','in and out','var(--blue)') +
+    card(185,164,170,100,'RAM','program and data','var(--read)') +
+    card(14,164,126,100,'Disk','balances','var(--write)') +
+    card(400,164,126,100,'CPU','runs it','var(--up)') +
+    reveal(0,pointer([[240,100],[240,163]]) + text(190,137,'1 · request','cell')) +
+    reveal(1,pointer([[140,214],[184,214]]) + text(77,146,'2 · read','cell')) +
+    reveal(2,pointer([[355,214],[399,214]]) + text(463,146,'3 · compute','cell')) +
+    reveal(3,pointer([[300,164],[300,101]]) + text(345,137,'4 · reply','cell')) +
+    text(270,320,'Mia asks for her balance','flow','var(--muted)');
+}
+
+startChapter([
+  {
+    topic:'A computer for our game',
+    story:`Imagine we’re making an online game where players buy coins. The game has to run somewhere, on a computer we call a <strong>server</strong>.
+    <p>A server is built from the same kinds of parts as your laptop. Let’s meet the main ones.</p>`,
+    label:'A server computer containing a CPU, RAM, a disk and a network card',
+    figure:computer
+  },
+  {
+    topic:'The CPU',
+    story:`The <strong>CPU</strong> (central processing unit), or processor, does the computing. It follows very simple instructions, such as reading a number, adding two numbers or writing a result.
+    <p>It runs billions of them every second. Everything a program does is built from small steps like these.</p>`,
+    label:'The CPU follows instructions to read 100, add 20 and write down 120',
+    figure:processor
+  },
+  {
+    topic:'Bits and bytes',
+    story:`Computers store everything as <strong>bits</strong>, each either 0 or 1. Eight bits make a <strong>byte</strong>.
+    <p>Numbers, text, pictures and programs are all bytes. Larger sizes are counted in kilobytes (about a thousand), megabytes (a million) and gigabytes (a billion).</p>`,
+    label:'The number 100 stored as the eight bits 01100100',
+    figure:bits
+  },
+  {
+    topic:'RAM',
+    story:`<strong>RAM</strong> (random access memory), often just called memory, holds what the computer is working on right now.
+    <p>Think of it as a very long row of slots, one byte each. Every slot has a number, its <strong>address</strong>, so the CPU can jump straight to any of them.</p>`,
+    label:'Four slots of RAM with addresses 4000 to 4003 holding Mia’s name and her 100 coins',
+    figure:memory
+  },
+  {
+    topic:'Disk',
+    story:`RAM forgets everything when the power goes off. A <strong>disk</strong> keeps data without power, so programs and saved data live there.
+    <p>A disk usually holds far more than RAM and costs less per gigabyte, but it is much slower. “Disk” includes hard drives and SSDs.</p>`,
+    label:'When the power goes off, RAM is emptied but the disk still holds Mia’s 100 coins',
+    figure:powerOff
+  },
+  {
+    topic:'Network card',
+    story:`The <strong>network card</strong> connects the computer to other computers, by cable or by Wi-Fi.
+    <p>When Mia opens the game, her phone sends a request across the network. The server’s network card receives it and later sends the reply back.</p>`,
+    label:'Mia’s phone sends a request to the server’s network card, which sends a reply back',
+    figure:network
+  },
+  {
+    topic:'Working together',
+    story:`The parts are connected by a circuit board called the <strong>motherboard</strong>. To show Mia her balance, they work as a team.
+    <p>Her request arrives in RAM, her balance is read from disk into RAM, the CPU prepares the answer, and the network card sends it. The program itself was also loaded from disk into RAM.</p>`,
+    label:'The request arrives in RAM, the balance is read from disk, the CPU computes and the network card replies',
+    figure:together
+  }
+]);
+</script>
+</html>
