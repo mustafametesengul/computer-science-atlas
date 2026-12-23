@@ -28,9 +28,9 @@ main { padding:40px 0 }
 .course-index h2 { margin:0; font-size:clamp(24px,3.5vw,30px); font-weight:600; line-height:1.2; text-wrap:balance }
 .course-index p { color:var(--muted) }
 .course-index h2#chapters { margin-top:36px; font-size:20px }
-.course-hero,.course-cover { background:radial-gradient(#2b354b .85px,transparent 1px) center/16px 16px,#111827 }
-.course-hero { display:grid; grid-template-columns:1fr auto; align-items:center; gap:44px; padding:32px 36px; border:1px solid var(--line); border-radius:12px }
-.course-hero svg { width:112px; height:112px }
+.course-cover { background:radial-gradient(#2b354b .85px,transparent 1px) center/16px 16px,#111827 }
+.course-hero { display:grid; justify-items:start; gap:20px }
+.course-hero svg { order:-1; width:56px; height:56px; padding:9px; border-radius:8px; background:color-mix(in srgb,var(--blue) 14%,transparent) }
 .course-grid,.chapter-list { display:grid; gap:16px; list-style:none; margin:26px 0 0; padding:0 }
 .chapter-list { margin-top:16px; gap:10px }
 .course-grid { grid-template-columns:repeat(4,minmax(0,1fr)) }
@@ -117,11 +117,11 @@ nav button[aria-current]::before { background:var(--blue) }
   .course-grid { grid-template-columns:minmax(0,1fr) }
 }
 @media(min-width:821px) {
-  .course-index:has(.course-hero) { display:grid; grid-template-columns:1fr 1.18fr; grid-template-rows:auto 1fr; align-items:start; column-gap:32px }
-  .course-hero { grid-row:1 / span 2; grid-template-columns:1fr; gap:22px; padding:32px }
-  .course-hero svg { order:-1; width:72px; height:72px }
-  .course-index h2#chapters { margin-top:0 }
-  .chapter-list { grid-column:2 }
+  .course-index:has(.course-hero) { display:grid; grid-template-columns:1fr 1.25fr; align-items:start; column-gap:64px; row-gap:16px }
+  .course-index h2#chapters { grid-area:1 / 2; margin:0 }
+  .course-hero { grid-area:2 / 1 }
+  .chapter-list { grid-area:2 / 2; margin:0 }
+  .chapter-list a { padding:20px }
 }
 /* Keeps the slide controls on screen on short laptop displays */
 @media(min-width:821px) and (max-height:760px) {
@@ -132,8 +132,6 @@ nav button[aria-current]::before { background:var(--blue) }
 @media(max-width:820px) {
  body { max-width:560px }
  main { padding:24px 0 }
- .course-hero { grid-template-columns:1fr; padding:20px 18px }
- .course-hero svg { display:none }
  .chapter-list a { column-gap:12px; padding:12px }
  .chapter-number { width:36px; height:36px; font-size:15px }
  #story { font-size:17px }
