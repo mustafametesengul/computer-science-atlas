@@ -77,39 +77,45 @@ function addresses() {
 startChapter([
   {
     topic:'One job, different speeds',
-    story:`From a program’s point of view, registers, caches, RAM and disks all do one job: they hold data.
-    <p>No single kind is fast, large and cheap at once, so computers combine them. The faster a kind is, the less of it there is, and the closer it sits to the core.</p>`,
+    story:`Why not build the whole machine from the fastest memory? Cache memory (SRAM) typically spends six transistors on every bit. RAM (DRAM) needs one transistor and a tiny capacitor, which leaks and must be constantly refreshed. Flash and disks are cheaper still.
+    <p>Physics adds to it: a bigger memory takes longer to search and sits farther from the core. So computers stack them, each level acting as a buffer for the one below.</p>
+    <p>It works because of <strong>locality</strong>: programs tend to reuse data they just touched, and to touch its neighbours next. When that holds, you get nearly the speed of the top with the size of the bottom.</p>`,
     label:'From fastest and smallest to slowest and biggest: registers, caches, RAM, SSD and hard drive',
     figure:pyramid
   },
   {
     topic:'Addresses',
-    story:`We can picture memory as a long row of slots, one byte each. Every slot has a number, its <strong>address</strong>, which a program uses to read or write it.
-    <p>A disk works in larger blocks, often thousands of bytes at a time, but the idea is the same.</p>`,
+    story:`To a program, memory is one long row of byte-sized slots, each with an <strong>address</strong>. A pointer is simply an address stored as a number.
+    <p>The hardware doesn’t fetch single bytes, though. Caches load a whole <strong>cache line</strong>, usually 64 bytes, so a value’s neighbours come along for free. That’s why walking an array is far faster than following a linked list scattered across memory, even with the same number of items.</p>
+    <p>Disks do the same at a larger scale, in blocks often 4 KiB. File systems and databases are shaped around reading a useful chunk at once.</p>`,
     label:'Four memory slots with addresses 4000 to 4003 holding 20, 22, 42 and 0',
     figure:addresses
   },
   {
     topic:'Registers and caches',
-    story:`A core computes with values in its <strong>registers</strong>, a few tiny slots inside it.
-    <p>Going to RAM is slow for a core, so it keeps copies of recently used data in small, fast <strong>caches</strong> (L1, L2 and L3). Finding data there is a <strong>cache hit</strong>. Having to go on to RAM is a <strong>cache miss</strong>.</p>`
+    story:`A core computes on values in its <strong>registers</strong>. Software can name only a few dozen of them, so compilers work hard at deciding what to keep there.
+    <p>Between registers and RAM sit the <strong>caches</strong>. L1 is tiny, tens of KiB, and answers in a few ticks. L2 is larger and slower. L3 is usually shared between cores and measured in megabytes. Finding data there is a <strong>cache hit</strong>; going on to RAM is a <strong>miss</strong>.</p>
+    <p>With several cores, the same data can be cached in several places, so hardware keeps the copies consistent: when one core writes a line, the other copies are invalidated. Two threads updating <em>different</em> variables that share a line can therefore slow each other badly. This is <strong>false sharing</strong>.</p>`
   },
   {
     topic:'How far apart?',
-    story:`The speed differences are enormous. If a cache read took one second, RAM would take minutes, an SSD about a day and a hard drive months.
-    <p>That’s why programs try hard to keep the data they need close to the core.</p>`,
+    story:`These are numbers worth carrying in your head. Stretch a cache hit to one second, and RAM is a couple of minutes away, an SSD about a day and a spinning disk several months.
+    <p>A hard drive is slow for a mechanical reason: an arm must move and the platter must rotate to the right spot. Reading <strong>sequentially</strong> avoids most of that, and can be hundreds of times faster than jumping around.</p>
+    <p>SSDs have no moving parts, but sequential access still helps, and they can’t overwrite data in place: flash is erased in large blocks. Much of database design is a response to facts like these.</p>`,
     label:'Typical read times: cache about 1 nanosecond, RAM 100 nanoseconds, SSD 100 microseconds, hard drive 10 milliseconds',
     figure:distances
   },
   {
     topic:'Surviving power off',
     story:`Registers, caches and RAM are <strong>volatile</strong>: they forget when the power goes off. SSDs and hard drives are <strong>persistent</strong>. We call the first kind <strong>memory</strong> and the second <strong>storage</strong>.
-    <p>Physically, storage is connected like an I/O device, so its data is copied into RAM before a core can work on it.</p>`
+    <p>Storage is connected like an I/O device, so its data is copied into RAM before a core can touch it. Writes travel the other way in stages: the operating system holds them in RAM and sends them later, and the drive may have a volatile cache of its own.</p>
+    <p>So “saved” has several meanings. A write call that returned successfully may still be sitting in RAM. To know it has reached persistent media, a program must ask, with a call such as <strong>fsync</strong>. That wait is the price of durability.</p>`
   },
   {
     topic:'When RAM runs out',
-    story:`If programs need more memory than there is RAM, the operating system can move unused data to disk and bring it back later. This is <strong>swapping</strong>.
-    <p>The programs compute the same results, just more slowly. If data in active use keeps moving back and forth, the computer slows to a crawl.</p>`
+    story:`Programs don’t use RAM directly. Each sees <strong>virtual memory</strong>, split into pages, commonly 4 KiB, which the operating system backs with real RAM only when needed. That lets it promise more memory than it has.
+    <p>When RAM runs short, it can drop cached file pages, or move rarely used pages to disk: <strong>swapping</strong>. Touch one again and the program takes a <strong>page fault</strong> and waits while it’s read back, paying storage speed for what looked like a memory access.</p>
+    <p>A little swapping is harmless. But if the data in active use doesn’t fit, pages are evicted and reloaded over and over. This is <strong>thrashing</strong>: the machine seems frozen while its cores sit mostly idle.</p>`
   }
 ]);
 </script>

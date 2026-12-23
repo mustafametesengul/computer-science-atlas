@@ -100,41 +100,47 @@ function deadlock() {
 startChapter([
   {
     topic:'Threads',
-    story:`A process that waits for a disk does nothing else in the meantime. A <strong>thread</strong> is one path of execution through a program, and a process can have several.
-    <p>While one thread waits, others keep working. Most operating systems schedule <strong>threads</strong>, and with several cores they can run in parallel.</p>`,
+    story:`A <strong>thread</strong> is one path of execution, with its own program counter, registers and stack. Every process has at least one, and threads are what the scheduler actually runs.
+    <p>While one waits for a disk, others in the same process keep going, and on several cores they run in parallel.</p>
+    <p>They aren’t free. Each needs a stack and kernel bookkeeping. This is why servers often use a fixed <strong>thread pool</strong> instead of a thread per request, and why Go’s goroutines and Java’s virtual threads run very many lightweight tasks on a few OS threads.</p>`,
     label:'One process with three threads: one waits, one runs and one is ready',
     figure:manyThreads
   },
   {
     topic:'What threads share',
-    story:`Threads in the same process share its memory: the code, global data and heap. If one thread changes a value there, the others can see the change.
-    <p>Each thread has its <strong>own stack</strong> and registers, so each can be in the middle of a different function.</p>`,
+    story:`Threads of a process share one address space: code, globals, the heap and open files. Passing data between them is just passing a pointer.
+    <p>Each has its <strong>own stack</strong> and registers. The stacks aren’t protected from each other, though; they are merely separate areas of the same memory.</p>
+    <p>Sharing has a subtlety that surprises experienced programmers. Compilers and CPUs reorder memory operations for speed, invisibly to one thread but visibly to others. Without synchronization, a thread may see another’s writes late or out of order. Each language’s <strong>memory model</strong> says what you can rely on.</p>`,
     label:'Threads share code, globals and heap, and each has its own stack and registers',
     figure:sharedMemory
   },
   {
     topic:'Processes or threads?',
-    story:`<strong>Processes</strong> are kept apart. That is safer, since a crash usually stays in one process, but passing data between them takes more work.
-    <p><strong>Threads</strong> share memory and cost less to create, but a bug in one can damage data they all use, or take down the whole process.</p>`
+    story:`<strong>Processes</strong> are isolated: a crash or memory bug usually stays inside one. Talking between them means pipes, sockets or explicitly shared memory, often turning data into bytes and back.
+    <p><strong>Threads</strong> share everything, so communication is cheap, but one bad pointer can corrupt data they all use, and a segmentation fault takes down the whole process.</p>
+    <p>Real systems choose differently. Chrome puts sites in separate processes so a broken or hostile page is contained. PostgreSQL serves each connection with its own process, while MySQL by default uses a thread per connection. It is a trade of isolation against cost.</p>`
   },
   {
     topic:'A race condition',
-    story:`Two threads each add 20 to a shared counter that holds 100. Each reads it, adds 20 and writes it back.
-    <p>If both read before either writes, one change overwrites the other. A bug where the result depends on timing like this is a <strong>race condition</strong>.</p>`,
+    story:`Two threads each add 20 to a shared counter holding 100. <em>count += 20</em> looks like one action but is three: read, add, write.
+    <p>If both read before either writes, one update overwrites the other. This is a <strong>race condition</strong>: the outcome depends on timing.</p>
+    <p>What makes races nasty is that they usually don’t happen. The window is tiny, tests pass, and the bug appears under production load, then vanishes when you add logging, because logging changes the timing. Preemption can strike between any two instructions, and on several cores no interruption is even needed.</p>`,
     label:'Both threads read 100 and write 120, so one change is lost',
     figure:race
   },
   {
     topic:'Locks',
-    story:`Reading, adding and writing must happen without the other thread stepping in between. Code like this is a <strong>critical section</strong>.
-    <p>We protect it with a <strong>lock</strong> (or mutex), which only one thread can hold at a time. The other thread waits until it’s released, then reads the new value. It releases the lock too when it’s done.</p>`,
+    story:`Read, add and write must happen without interference: a <strong>critical section</strong>. A <strong>lock</strong> (mutex) lets one thread in at a time, and makes its writes visible to the next.
+    <p>Underneath are <strong>atomic instructions</strong> such as compare-and-swap, which updates a value only if it still holds what you expected, in one indivisible step. For a simple counter, an atomic add is enough, with no lock at all.</p>
+    <p>A lock nobody else wants is cheap. <strong>Contention</strong> is the expensive part: threads queue, sleep and wake, and that code runs one at a time however many cores you have. Keep critical sections short.</p>`,
     label:'With a lock, thread 2 waits for thread 1 to finish, and the counter ends at 140',
     figure:locked
   },
   {
     topic:'Deadlock',
-    story:`Locks need care. Say thread 1 takes lock A and then B, while thread 2 takes B and then A.
-    <p>Each can end up holding one lock and waiting for the other, forever. This is a <strong>deadlock</strong>. One fix is to always take locks in the same order.</p>`,
+    story:`Say thread 1 takes lock A and then B, while thread 2 takes B and then A. With unlucky timing each holds one and waits for the other, forever. This is a <strong>deadlock</strong>.
+    <p>It needs four things at once, the <strong>Coffman conditions</strong>: exclusive ownership, holding one resource while waiting for another, no forced release, and a circular wait. Break any one and it can’t happen.</p>
+    <p>The most practical fix is to always take locks in the same order, which makes a cycle impossible. Databases take another route: they let transactions deadlock, detect the cycle and abort one. That’s why applications should be ready to retry.</p>`,
     label:'Thread 1 holds lock A and wants B, while thread 2 holds B and wants A',
     figure:deadlock
   }

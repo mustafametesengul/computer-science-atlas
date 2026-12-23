@@ -91,48 +91,55 @@ function systemCall() {
 startChapter([
   {
     topic:'From program to process',
-    story:`A <strong>program</strong> is a list of instructions saved as a file. On its own it does nothing.
-    <p>When we run it, the <strong>operating system</strong> (OS) loads it into memory and a core executes it. A running program is a <strong>process</strong>.</p>`,
+    story:`A <strong>program</strong> is a file: instructions, data and a note of where to begin, in a format such as ELF on Linux or PE on Windows. On its own it does nothing.
+    <p>To run it, the <strong>operating system</strong> (OS) creates a <strong>process</strong>: a fresh address space with the file mapped into it, a stack, and a record of open files and permissions. Then a core is pointed at the first instruction.</p>
+    <p>Surprisingly little is loaded up front. Parts of the program are typically read in only when first touched, so a large application can start before most of it has ever been read.</p>`,
     label:'The program file is loaded from storage into memory as a process, and a core runs it',
     figure:starting
   },
   {
     topic:'Program or process?',
-    story:`A program is a file. A process is that program in action, with its own memory and its own progress.
-    <p>Run the same program twice and you get <strong>two processes</strong>. The OS tells them apart with a <strong>process ID</strong> (PID).</p>`
+    story:`The same program can run many times, and each run is a separate process with its own <strong>process ID</strong> (PID), memory and open files.
+    <p>Unix-like systems create processes in an odd-looking way: <strong>fork</strong> copies the running process, and <strong>exec</strong> replaces the copy’s program with a new one. Copying gigabytes would be hopeless, so at first nothing is copied. Parent and child share the same pages until one of them writes. This is <strong>copy-on-write</strong>.</p>
+    <p>Redis uses it to save snapshots: a forked child writes a frozen view of the data to disk while the parent keeps serving requests. Windows takes a different route, creating a process and loading a program in one call.</p>`
   },
   {
     topic:'A process’s memory',
-    story:`A process’s memory is usually split into parts. <strong>Code</strong> holds the instructions. <strong>Global data</strong> holds values that last as long as the process.
-    <p>The <strong>heap</strong> is for memory requested while running, such as items added to a list. The <strong>stack</strong> keeps track of the functions being run right now. The heap and stack grow and shrink.</p>`,
+    story:`A process’s memory is usually split into regions. <strong>Code</strong> is typically read-only, so processes running the same program can share one copy. <strong>Global data</strong> lasts as long as the process.
+    <p>The <strong>heap</strong> serves memory whose size or lifetime isn’t known in advance. Something must free it, whether your code or a garbage collector. The <strong>stack</strong> tracks the functions in progress and cleans up after itself.</p>
+    <p>The stack is small, often 8 MiB for the main thread on Linux and 1 MiB on Windows, so very deep recursion overflows it. The heap can grow far larger, but allocating from it costs more.</p>`,
     label:'Process memory: the stack at the top, free space, the heap, global data and code',
     figure:memoryRegions
   },
   {
     topic:'The stack',
-    story:`When one function calls another, the computer must remember where to come back to.
-    <p>Each call adds a <strong>stack frame</strong> holding that function’s local values and return point. When the function returns, its frame is removed, and the caller carries on.</p>`,
+    story:`Each function call pushes a <strong>stack frame</strong> holding the return address and, usually, local variables and saved registers. Returning pops it.
+    <p>This is remarkably cheap: making room just moves one register, the <strong>stack pointer</strong>, and the top of the stack is nearly always in cache. Compilers may even keep locals in registers, or inline a function so it has no frame at all.</p>
+    <p>The same layout explains stack traces, and a classic security hole. Writing past the end of a local array can overwrite the return address and hijack the program. Stack canaries and non-executable memory exist to make that harder.</p>`,
     label:'Three stack frames: main calls average, which calls sum on top',
     figure:callStack
   },
   {
     topic:'Isolation',
-    story:`Each process gets its own private view of memory, called <strong>virtual memory</strong>. The same address in two processes can lead to different places in RAM.
-    <p>So a bug in one process can’t scribble over another’s data. Processes can still share or send data, but only with the OS’s help.</p>`,
+    story:`Every process sees its own <strong>virtual memory</strong>. An address is translated to a physical location through <strong>page tables</strong>, which the OS maintains and the CPU consults on every access.
+    <p>Walking tables in RAM each time would be far too slow, so each core caches recent translations in a <strong>translation lookaside buffer</strong> (TLB).</p>
+    <p>This one mechanism buys a lot: one process can’t scribble over another’s data, code can be shared, files can be mapped into memory and pages can be swapped out. Sharing data is still possible, but only if the OS maps the same memory into both.</p>`,
     label:'Two processes read the same address, which leads to different places in RAM',
     figure:isolation
   },
   {
     topic:'Asking the operating system',
-    story:`A process normally can’t touch storage or I/O devices by itself. It asks the OS with a <strong>system call</strong>.
-    <p>To read a file or send data over the network, the OS checks that it’s allowed, does the work and returns the result.</p>`,
+    story:`Your code can’t touch devices or other processes by itself. The CPU runs it in an unprivileged <strong>user mode</strong>; only the OS kernel runs with full privileges.
+    <p>A <strong>system call</strong> is the controlled doorway. The program puts its request in registers and executes a special instruction that switches mode and jumps to a fixed entry point. The kernel checks permissions, does the work and returns.</p>
+    <p>The crossing costs from tens of nanoseconds to around a microsecond, so chatty code pays for it. That’s why libraries buffer output and write it in large chunks, and why Linux’s io_uring lets programs submit many requests at once.</p>`,
     label:'The process makes a system call, the operating system uses storage or I/O, and returns a result',
     figure:systemCall
   },
   {
     topic:'When a process ends',
-    story:`When a process exits or crashes, the OS takes back its memory. Whatever was only in memory is gone.
-    <p>Data that must survive has to be written to storage. Doing that safely and quickly is a <strong>database’s</strong> job.</p>`
+    story:`When a process exits or crashes, the OS takes back its memory and closes its files. Nothing needs to be freed first, which is why restarting cures so many leaks.
+    <p>What was only in the process’s memory is gone, including output still sitting in its own buffers. Data already handed to the kernel survives a process crash, since the kernel holds it, but not a power cut until it has been flushed to storage.</p>
+    <p>So “did my data survive?” depends on what failed: the process, the machine or the disk. Keeping that promise efficiently is a <strong>database’s</strong> job.</p>`
   }
 ]);
 </script>

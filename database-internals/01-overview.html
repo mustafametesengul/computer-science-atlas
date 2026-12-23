@@ -131,15 +131,17 @@ function garbageCollection() {
 startChapter([
   {
     topic:'Inside a database',
-    story:`A <strong>database management system</strong> stores data and answers requests about it. Most are built from similar layers, though real products blur the lines.
-    <p>A <strong>query</strong> travels down these layers. The execution engine can also ask other computers for help.</p>`,
+    story:`A <strong>database management system</strong> turns requests into disk and memory operations. Most are built from similar layers, though real products blur the lines.
+    <p>The <strong>transport</strong> layer talks to clients and other nodes. The <strong>query processor</strong> parses a query, checks it and lets an optimizer choose a plan, using statistics about the data. The <strong>execution engine</strong> runs the plan, locally or on other nodes, on top of the <strong>storage engine</strong>.</p>
+    <p>SQL says what you want, not how to get it. That gap is why the same query can take a millisecond or a minute, and why stale statistics can quietly ruin a good plan.</p>`,
     label:'A query passes through the transport layer, query processor, execution engine and storage engine',
     figure:layers
   },
   {
     topic:'The storage engine',
-    story:`The <strong>storage engine</strong> keeps and retrieves the data. Each of its parts has one job.
-    <p>The transaction and lock managers together provide <strong>concurrency control</strong>: many clients can act at once without damaging the data. Access methods include heap files, B-Trees and LSM Trees.</p>`,
+    story:`The <strong>storage engine</strong> does the physical work. <strong>Access methods</strong>, such as heap files, B-Trees and LSM Trees, organize data. The <strong>buffer manager</strong> keeps pages in RAM, and the <strong>recovery manager</strong> keeps a log to restore the database after a crash.
+    <p>The <strong>transaction manager</strong> keeps the data logically consistent, while the <strong>lock manager</strong> stops concurrent operations from damaging it physically. Together they provide <strong>concurrency control</strong>.</p>
+    <p>Why not leave caching to the operating system? A database wants a say in what stays in memory and, above all, in when a changed page may reach disk, because recovery depends on that order.</p>`,
     label:'The storage engine contains transaction, lock, buffer and recovery managers, and access methods',
     figure:()=>box(20,16,500,342,'var(--blue)','none') + text(270,42,'Storage engine','','var(--blue)') +
       card(40,60,220,82,'Transaction manager','keeps changes valid') +
@@ -150,13 +152,15 @@ startChapter([
   },
   {
     topic:'Memory or disk',
-    story:`One way to group databases is by where data mainly lives. An <strong>in-memory database</strong> keeps it in RAM and uses the disk for recovery. A <strong>disk-based database</strong> keeps it on disk and uses RAM as a cache.
-    <p>They are built differently. An in-memory database isn’t just a disk database with a huge cache.</p>`
+    story:`One way to classify databases is by where data mainly lives. An <strong>in-memory database</strong> keeps it in RAM and uses the disk for recovery. A <strong>disk-based database</strong> keeps it on disk and uses RAM as a cache.
+    <p>You might expect a disk database with enough RAM to cache everything to be just as fast. Usually it isn’t. Its data is still shaped for disk: packed into pages, found through page references and decoded on access. An in-memory design can follow plain pointers and use structures that would be hopeless on disk.</p>
+    <p>The price is a higher cost per gigabyte, and extra work to make volatile data durable.</p>`
   },
   {
     topic:'Staying durable in memory',
-    story:`RAM forgets when the power goes off. So a write isn’t complete until an in-memory database has recorded it in a <strong>log</strong> on disk.
-    <p>Later, it applies logged changes to a backup copy in batches. This <strong>checkpointing</strong> lets it discard older log entries. After a crash, it loads the backup and replays the newer ones.</p>`,
+    story:`To be durable, an in-memory database treats a write as complete only once it is in a <strong>log</strong> on disk. Appending sequentially is cheap, especially when many writes are flushed together, known as <strong>group commit</strong>. Some systems let you flush less often and accept losing the last moments.
+    <p>The log alone would grow forever and take ever longer to replay. So in the background the database applies it, in batches, to a backup copy on disk.</p>
+    <p>This <strong>checkpointing</strong> makes the backup complete up to a known point, so older log entries can go. After a crash, it loads the backup and replays only the tail. Clients never wait for the backup itself.</p>`,
     label:'A write is added to a log on disk and applied to RAM. Batches from the log later update a backup on disk',
     figure:()=>reveal(0,box(170,14,200,42,'var(--write)') + text(270,40,'x = x + 20','flow')) +
       reveal(1,pointer([[170,35],[134,35],[134,109]],'var(--write)') + card(24,110,220,90,'1 · Log on disk','+100, +20')) +
@@ -168,44 +172,50 @@ startChapter([
   },
   {
     topic:'Rows or columns',
-    story:`A <strong>row-oriented</strong> database keeps each record’s values together. That suits reading or writing whole records, as in everyday transactions (OLTP).
-    <p>A <strong>column-oriented</strong> database keeps each column’s values together. That suits totals and averages (OLAP), and values of one type compress well.</p>`,
+    story:`A <strong>row-oriented</strong> database keeps each record’s values together, which suits reading or writing whole records (OLTP). A <strong>column-oriented</strong> one keeps each column’s values together, which suits analytics (OLAP) that scan millions of rows but only a few columns.
+    <p>Reading less is only the start. Values of one type sit side by side, so they <strong>compress</strong> well, for example with run-length or dictionary encoding, and a CPU can process them in batches with SIMD instructions.</p>
+    <p>The price is paid on whole rows: rebuilding one means gathering its values from many places, matched by position or id.</p>`,
     label:'To add up balances, the row layout loads all nine values while the column layout loads only the three balance values',
     figure:storageLayout
   },
   {
     topic:'Wide column stores',
-    story:`Despite the similar name, a <strong>wide column store</strong> such as Bigtable or HBase is not a column-oriented database.
-    <p>It groups related columns into <strong>column families</strong> and stores each family separately. Inside a family, data is sorted by row key, so one user’s data stays together. Values can have several timestamped versions.</p>`,
+    story:`Despite the name, a <strong>wide column store</strong> such as Bigtable or HBase is not a column-oriented database.
+    <p>Think of a sorted map of maps. A row key leads to columns, grouped into <strong>column families</strong>, and each value can have several timestamped versions. Each family is stored separately, but within one, a row key’s data sits together.</p>
+    <p>It excels at fetching by key or key range, and sparse rows cost little, since absent columns take no space. But the row key is everything. Start it with a timestamp, say, and all new writes pile onto one server.</p>`,
     label:'Two column families, profile and balance, stored as separate tables sorted by row key and time',
     figure:()=>familyTable(30,'profile',[['leo','t1','name','Leo'],['mia','t1','name','Mia'],['mia','t2','city','Oslo']]) +
       familyTable(200,'balance',[['leo','t1','amount','40'],['mia','t1','amount','100'],['mia','t2','amount','120']])
   },
   {
     topic:'Data and index files',
-    story:`<strong>Data files</strong> hold records in <strong>pages</strong>. An <strong>index</strong> says where to find them, so the database needn’t scan everything.
-    <p>Here records are stored in the order written: a <strong>heap file</strong>. A hashed file picks a bucket from the key. An index-organized table keeps records inside the index. When records follow an index’s key order, it is <strong>clustered</strong>.</p>`,
+    story:`Databases manage their own files, split into <strong>pages</strong>, to waste little space, find records in few steps and change little per update. <strong>Data files</strong> hold records; <strong>index files</strong>, usually much smaller, say where they are.
+    <p>The diagram shows a <strong>heap file</strong>, where records sit in no particular order, often as written. A hashed file picks a bucket by the key’s hash. An index-organized table keeps the records inside the index itself.</p>
+    <p>When records follow an index’s key order, it is <strong>clustered</strong>, and range scans become sequential reads. Records can only be sorted one way, so a table has at most one.</p>`,
     label:'The database looks up Mia in an index file, then follows it to her record in page 1 of the data file',
     figure:heapLookup
   },
   {
     topic:'Primary and secondary indexes',
-    story:`The <strong>primary index</strong> usually uses the primary key, such as a user’s id. A <strong>secondary index</strong> finds records another way, such as by name.
-    <p>It can point straight to the record, or to its primary key, as MySQL’s InnoDB does. A hybrid stores both.</p>`,
+    story:`The <strong>primary index</strong> usually uses the primary key. <strong>Secondary indexes</strong> find records other ways, such as by name.
+    <p>What should a secondary index store? A direct location makes reads fast, but if a record moves, every index pointing to it must change. Storing the primary key adds a second lookup, but a move only touches the primary index.</p>
+    <p>MySQL’s InnoDB takes the second route. PostgreSQL points to the row’s physical location, so an update, which writes a new row version, may have to touch every index. A hybrid stores both and falls back to the key when the location is stale.</p>`,
     label:'A secondary index can point directly to data, or go through the primary index',
     figure:secondaryIndex
   },
   {
     topic:'Deleting without erasing',
-    story:`Many databases don’t erase a record right away. A delete adds a marker called a <strong>tombstone</strong>. An update can add a newer version that hides the old one.
-    <p>Later, <strong>garbage collection</strong> copies only the live records to a new place and reclaims the space.</p>`,
+    story:`Many databases don’t remove data right away. A delete writes a marker, a <strong>tombstone</strong>, and an update can write a newer version that hides the old one. Appending is often cheaper than rewriting in place.
+    <p>The bill comes later. Reads must skip dead versions, and the space stays occupied until <strong>garbage collection</strong> reclaims it, typically by copying the live records elsewhere. LSM Trees call this compaction; PostgreSQL’s version is vacuum.</p>
+    <p>So a delete can at first use <em>more</em> space. And a tombstone must be kept until every older version it hides is gone, or deleted data may come back from the dead.</p>`,
     label:'Garbage collection keeps the live records for Ada and Mia and drops old and deleted records',
     figure:garbageCollection
   },
   {
     topic:'Three big choices',
-    story:`Storage structures mostly differ in three choices: <strong>buffering</strong>, <strong>immutability</strong> and <strong>ordering</strong>.
-    <p>B-Trees are usually updated in place, while LSM Trees are immutable. The line isn’t strict: Bw-Trees are inspired by B-Trees but are immutable. We can ask these three questions about any structure: collect writes in memory first? Change data in place or write it anew? Keep records sorted by key?</p>`
+    story:`Storage structures mostly differ in three choices. <strong>Buffering</strong>: do we collect changes in memory before writing? <strong>Immutability</strong>: do we update in place, or write new copies? <strong>Ordering</strong>: are records kept sorted by key?
+    <p>B-Trees are ordered and usually updated in place, which favors reads. LSM Trees buffer writes, flush them as immutable sorted files and merge those later, which favors writes. The line isn’t strict: Bw-Trees are inspired by B-Trees but are immutable.</p>
+    <p>There is no free lunch. The <strong>RUM conjecture</strong> puts it this way: the overheads of reads, updates and memory or space pull against each other, and you can’t minimize all three at once.</p>`
   }
 ]);
 </script>

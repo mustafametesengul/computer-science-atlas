@@ -49,8 +49,9 @@ const balanceTable = `
 startChapter([
   {
     topic:'Our example',
-    story:`Take an online game where players buy coins. Throughout this course, we’ll build the part that remembers each player’s <strong>balance</strong>.
-    <p>A <strong>database</strong> stores it. Looking up a balance is a <strong>read</strong>, and changing it is a <strong>write</strong>.</p>`,
+    story:`Take an online game where players buy coins. Our job, throughout this course, is to remember each player’s <strong>balance</strong>, and never lose or invent money.
+    <p>We start with the simplest thing that works: one <strong>database</strong>. Looking a balance up is a <strong>read</strong>; changing it is a <strong>write</strong>.</p>
+    <p>With a single machine this is nearly trivial. Each step that follows, adding copies to survive failures and to stay available, brings a trade-off with no free answer. That is where distributed systems get interesting.</p>`,
     status:'Player balances', detail:'The database stores the player balance table. Mia has 100 coins and Leo has 40',
     diagram:()=>`
       <path d="M163 151H192" stroke="var(--muted)" stroke-width="2"/>
@@ -60,16 +61,18 @@ startChapter([
   },
   {
     topic:'Saving to disk',
-    story:`When Mia buys <strong>100 coins</strong>, the database saves her new balance to disk before the game confirms the purchase.
-    <p>A disk keeps data without power, so the balance is still there after a restart.</p>`,
+    story:`Mia buys <strong>100 coins</strong>. The database saves her new balance to disk before the game confirms the purchase, so a restart can’t erase it.
+    <p>In practice it typically appends the change to a <strong>write-ahead log</strong> and waits until that is durably stored before answering. The table’s own pages can be updated later.</p>
+    <p>That wait is the first trade-off. Confirming from memory would be much faster, and a power cut would silently lose purchases that players had been told succeeded. A confirmation is a promise.</p>`,
     operation:'Write', status:'Database saves to disk before confirming the purchase', before:0, after:100,
     diagram:balance=>`${database(270,'Database',balance)}
       <text class="flow" id="disk-status" x="414" y="156" style="fill:var(--muted)"></text>`
   },
   {
     topic:'One copy on disk',
-    story:`For now, we have <strong>just one database</strong>, on one computer with one disk.
-    <p>If that disk breaks, where will the game get Mia’s balance? That’s the problem we’ll tackle next.</p>`,
+    story:`For now we have <strong>just one database</strong>, on one computer with one disk. That is a good design for longer than people expect: no copies to disagree, no network between parts and simple transactions.
+    <p>Its weakness is that every failure is total. While the machine reboots, nobody can play. And if the disk dies, where will the game get Mia’s balance?</p>
+    <p>Those are two different problems, <strong>availability</strong> and <strong>durability</strong>, and they don’t have the same solution.</p>`,
     status:'One copy on disk', detail:'The database saves Mia’s 100-coin balance to one disk',
     diagram:()=>database(270,'Database',100)
   }

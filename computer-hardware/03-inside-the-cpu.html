@@ -79,41 +79,47 @@ function logicalCores() {
 startChapter([
   {
     topic:'Instructions',
-    story:`A program is, in the end, a long list of <strong>instructions</strong>, each doing something very small.
-    <p>Adding 20 to a number might take three: load it from memory into a register, add to it, and store it back.</p>`,
+    story:`A running program is a long list of <strong>instructions</strong>, each doing something very small. Adding 20 to a number in memory takes three steps: load it into a register, add, and store it back.
+    <p>x86-64 can write this as a single instruction that works on memory, while ARM needs a separate load and store. Either way, the core still has to do all three.</p>
+    <p>Keep those steps in mind. Because adding to a value is not one indivisible action, two cores doing it to the same number at once can lose an update. That small gap is the root of <strong>race conditions</strong>.</p>`,
     label:'Three instructions: load a number into a register, add 20, and store it back',
     figure:instructions
   },
   {
     topic:'Fetch, decode, execute',
-    story:`A core repeats the same cycle all the time. It <strong>fetches</strong> the next instruction from memory, <strong>decodes</strong> what it asks for and <strong>executes</strong> it.
-    <p>A special register, the <strong>program counter</strong>, remembers where the next instruction is. Real cores work on many instructions at once, but the idea is the same.</p>`,
+    story:`In principle a core repeats one cycle: <strong>fetch</strong> the instruction the <strong>program counter</strong> points to, <strong>decode</strong> it, <strong>execute</strong> it. Jumps and function calls work simply by changing that counter.
+    <p>Real cores overlap these stages like an assembly line, called <strong>pipelining</strong>, and run instructions out of order when they don’t depend on each other.</p>
+    <p>The catch is branches. At an <em>if</em>, the core doesn’t yet know which way to go, so it guesses and carries on. A wrong guess throws that work away, costing perhaps 15–20 ticks. Predictors are usually right, but this is why the same loop can run several times faster over sorted data than shuffled data.</p>`,
     label:'A core fetches, decodes and executes an instruction, then repeats',
     figure:cycle
   },
   {
     topic:'Clock speed',
-    story:`A <strong>clock</strong> ticks to keep a core’s steps in time. Its speed is measured in gigahertz (GHz), billions of ticks per second.
-    <p>An instruction can take one or many ticks, and several can overlap. So a higher clock speed helps, but it isn’t the whole story.</p>`
+    story:`A <strong>clock</strong> paces a core’s steps, and its speed is given in gigahertz (GHz), billions of ticks a second. For decades each new generation ticked faster, and old programs sped up for free.
+    <p>Around 2005 that largely stopped. Higher frequencies need more voltage and produce more heat, and chips hit the limit of what can reasonably be cooled. Clock speeds have crept up only slowly since, mostly staying under 6 GHz.</p>
+    <p>So speed now comes from doing more per tick, with wider pipelines and bigger caches, and from adding cores. Clock speed alone says little when comparing different processors.</p>`
   },
   {
     topic:'Several cores',
-    story:`A <strong>CPU</strong> is the chip that holds the cores. Each core has its own registers and runs its own fetch, decode and execute cycle.
-    <p>With several cores, a computer can run several things at exactly the same time. The cores usually share some cache and all the RAM.</p>`,
+    story:`A <strong>CPU</strong> is the chip that holds the cores. Each core has its own registers, private caches and instruction cycle, so several things really can happen at the same instant.
+    <p>The cores usually share a last-level cache and the RAM, which is where they get in each other’s way. They compete for memory bandwidth, and keeping their caches consistent takes communication.</p>
+    <p>Software doesn’t speed up just because cores are there. <strong>Amdahl’s law</strong> puts a number on it: if a tenth of a job must be done one step at a time, no number of cores can make it more than ten times faster.</p>`,
     label:'A CPU chip with four cores, each with registers and caches, sharing an L3 cache and RAM',
     figure:cores
   },
   {
     topic:'Logical cores',
-    story:`A core often has to wait, for example for data from RAM. To waste less time, many cores can keep the state of <strong>two threads</strong> (two streams of instructions) at once and share their working parts between them.
-    <p>The operating system sees each as a separate <strong>logical core</strong>. This is called <strong>simultaneous multithreading</strong>. Intel’s name for it is Hyper-Threading.</p>`,
+    story:`A core often stalls, above all while waiting for RAM, leaving its execution units idle. To use the gap, many cores hold the state of <strong>two threads</strong> at once, with their own registers and program counters, sharing the machinery that does the work.
+    <p>The operating system sees each as a separate <strong>logical core</strong>. This is <strong>simultaneous multithreading</strong> (SMT), which Intel calls Hyper-Threading.</p>
+    <p>No software switch is needed between the two: the hardware takes instructions from whichever is ready. But they also share the caches, so two demanding threads can push out each other’s data.</p>`,
     label:'One physical core with two sets of registers and shared working parts appears as two logical cores',
     figure:logicalCores
   },
   {
     topic:'Cores and threads',
     story:`A CPU listed as <strong>“4 cores, 8 threads”</strong> has 4 physical cores that appear as 8 logical ones. “Threads” here means hardware slots, not the threads that programs create.
-    <p>Two logical cores share one set of working parts, so they are much less than twice as fast as one. Another <strong>physical core</strong> usually helps far more.</p>`
+    <p>The second slot often adds something like 10–30%, far from double. Work that already keeps a core busy may gain nothing, or even slow down. Some systems turn SMT off, for predictable timing or because sharing a core has opened the door to side-channel attacks.</p>
+    <p>Modern chips complicate the count further. Many mix fast <strong>performance cores</strong> with smaller <strong>efficiency cores</strong>, so “8 cores” may not mean eight equal ones.</p>`
   }
 ]);
 </script>
