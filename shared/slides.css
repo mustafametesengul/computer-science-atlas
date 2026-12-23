@@ -27,6 +27,7 @@ main { padding:40px 0 }
 .chapter-deck { display:grid; grid-template-columns:1fr 1.18fr; align-items:center; gap:24px 5.5%; min-height:clamp(480px,72vh,740px) }
 .course-index h2 { margin:0; font-size:clamp(24px,3.5vw,30px); font-weight:600; line-height:1.2; text-wrap:balance }
 .course-index p { color:var(--muted) }
+.course-index > p { text-wrap:balance }
 .course-index h2#chapters { margin-top:36px; font-size:20px }
 .course-cover { background:radial-gradient(#2b354b .85px,transparent 1px) center/16px 16px,#111827 }
 .course-hero { display:grid; justify-items:start; gap:20px }
@@ -40,7 +41,7 @@ main { padding:40px 0 }
 .course-cover svg { width:68px; height:68px }
 .course-info { display:flex; flex:1; flex-direction:column; gap:7px; padding:18px }
 .course-info strong { font-size:19px; font-weight:600; line-height:1.3 }
-.course-info small { display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:11px }
+.course-info small { display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:11px; font:14px/1.4 system-ui,sans-serif; letter-spacing:0; text-transform:none }
 :is(.course-info small,.chapter-list a)::after,#back::before,#previous-chapter::before,#next::after,#next-chapter::after,#play::before { content:""; display:inline-block; width:18px; height:18px; flex:none; background:currentColor; -webkit-mask:var(--icon-chevron) center/contain no-repeat; mask:var(--icon-chevron) center/contain no-repeat; vertical-align:-4px }
 .course-info small::after,.chapter-list a::after { color:var(--blue) }
 .chapter-list a { display:grid; grid-template-columns:auto 1fr auto; align-items:center; column-gap:18px; padding:15px 18px }
