@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Durability and replication · Distributed systems</title>
+<link rel="stylesheet" href="../shared/slides.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script src="../shared/page-transitions.js"></script>
+<header>
+  <h1><a class="course-brand" href="index.html">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 6 5 25H27Z" fill="none" stroke="var(--blue)" stroke-width="2"/>
+      <g fill="var(--blue)"><circle cx="16" cy="6" r="5"/><circle cx="5" cy="25" r="5"/><circle cx="27" cy="25" r="5"/></g>
+    </svg>
+    Distributed systems
+  </a></h1>
+  <h2 class="chapter-title">2 · Durability and replication</h2>
+  <a class="chapter-index-link" href="index.html#chapters">All chapters</a>
+</header>
+<main class="chapter-deck" hidden>
+  <section id="lesson">
+    <div id="story" tabindex="-1"></div>
+    <button class="primary" id="play" aria-controls="scene">▶ Play animation</button>
+  </section>
+  <aside aria-label="Mia’s balance">
+    <div id="scene"></div>
+  </aside>
+</main>
+<footer hidden>
+  <button id="back">Back</button>
+  <a class="previous-chapter" id="previous-chapter" href="01-basics.html#last-slide" hidden>Previous chapter</a>
+  <button class="primary" id="next">Next</button>
+  <a class="primary" id="next-chapter" href="03-availability-and-cap.html" hidden>Next chapter</a>
+  <div class="slide-position">
+    <div class="tag" id="progress"></div>
+    <nav aria-label="Slides"></nav>
+  </div>
+</footer>
+<noscript><p>Enable JavaScript to view the interactive slides.</p></noscript>
+<script src="../shared/slides.js"></script>
+<script>
+startChapter([
+  {
+    topic:'Durability',
+    story:`Let’s start with <strong>one database and one disk</strong> and follow Mia’s first purchase from the beginning. She joins with <strong>0 coins</strong>.
+    <p>Our goal is durability: once we confirm a change, it should survive a disk failure.</p>`,
+    status:'Game coins', detail:'Mia starts with 0 coins',
+    diagram:()=>database(270,'Database',0)
+  },
+  {
+    topic:'First write',
+    story:`Mia buys <strong>100 coins</strong>. Our backend verifies her payment and changes her balance from 0 to 100. This is a <strong>write</strong>.
+    <p>To make sure a restart won’t erase the purchase, we wait for the database to save it to disk before we confirm it.</p>`,
+    operation:'Write', status:'Buy 100 coins', before:0, after:100,
+    diagram:balance=>database(270,'Database',balance)
+  },
+  {
+    topic:'Read request',
+    story:`Mia checks her balance. Our backend reads <strong>100 coins</strong> from the database and sends the number back.
+    <p>A <strong>read</strong> leaves the stored balance unchanged.</p>`,
+    operation:'Read', status:'Get balance', detail:'Balance unchanged', reply:'100 coins',
+    diagram:()=>database(270,'Database',100)
+  },
+  {
+    topic:'No backup',
+    story:`Saving to disk protects us from a restart. Now imagine a flood destroys that disk. It held the <strong>only copy</strong> of every player’s balance.
+    <p>We can start a new database on a new disk, but we can’t recover the balances. Mia’s balance isn’t zero. It’s <strong>unknown</strong>.</p>`,
+    status:'No backup', detail:'The flood destroys the only copy of Mia’s 100-coin balance', disaster:true,
+    diagram:()=>`<g id="old-database">${database(270,'Database',100,'failing')}</g>
+      <g id="flood" opacity="0" aria-hidden="true">
+        <path fill="var(--read)" fill-opacity=".28"/>
+        <path fill="none" stroke="var(--read)" stroke-width="2"/>
+      </g>`
+  },
+  {
+    topic:'Daily backups',
+    story:`Let’s go back to before the flood. To avoid losing everything, we set up a <strong>daily backup</strong> in another building.
+    <p>At midnight, we copy the database. Mia’s balance is <strong>100 coins</strong>. The gray backup holds the saved data, but it doesn’t answer requests.</p>`,
+    status:'Midnight backup', detail:'Copy 100 coins to a separate location', backup:true,
+    diagram:()=>`${database(270,'Database',100)}
+      <g id="backup">${database(88,'Backup','—','backup')}</g>
+      <path id="backup-arrow" stroke="var(--write)" stroke-width="2.5" marker-end="url(#copy)"/>`
+  },
+  {
+    topic:'Write request',
+    story:`At noon, Mia buys 20 coins. We <strong>write</strong> the new balance to disk and confirm <strong>120 coins</strong>.
+    <p>The next backup won’t run until midnight, so our only copy of the new balance is on the database’s disk.</p>`,
+    operation:'Write', status:'Buy 20 coins', before:100, after:120,
+    diagram:balance=>database(88,'Backup',100,'backup')+database(270,'Database',balance)
+  },
+  {
+    topic:'Restoring a backup',
+    story:`An hour later, the disk fails. We restore the midnight backup to a new database with its own disk.
+    <p>Mia sees <strong>100 coins</strong> again. We’ve lost every change since midnight, including her purchase.</p>`,
+    operation:'Read', status:'After restore', detail:'20 coins missing', reply:'100 coins',
+    diagram:()=>`
+      ${database(88,'Backup',100,'backup')}
+      <g id="old-database">${database(452,'Database',120,'failing')}</g>
+      <g id="replacement">${database(270,'New database','—')}</g>
+      <g id="transfer">
+        <path d="M139 151H219" stroke="var(--write)" stroke-dasharray="5 4" stroke-width="2"/>
+        <circle id="snapshot" class="packet" cy="151" r="8" fill="var(--write)"/>
+      </g>`,
+    restore:true
+  },
+  {
+    topic:'Replication',
+    story:`The backup saved Mia’s first 100 coins, but missed the next 20. To protect changes between backups, we run a second database on another computer in another building.
+    <p>We still read and write on the original database, now called the <strong>primary</strong>. It sends each change to the new database, the <strong>replica</strong>.</p>`,
+    status:'Replication', detail:'The primary sends a copy to the replica', setup:true,
+    diagram:()=>pair(100,{balanceA:'—'})
+  },
+  {
+    topic:'Durability',
+    story:`Mia reports the missing coins. We verify her payment and restore the 20 coins. But the primary could still fail before the replica saves them.
+    <p>To close that gap, we wait for <strong>both databases</strong> to save the change to their own disks before confirming 120 coins.</p>`,
+    operation:'Write', status:'2 of 2 saved', before:100, after:120,
+    diagram:balance=>pair(balance)
+  },
+  {
+    topic:'Network partition',
+    story:`Both databases are running, but they can’t reach each other. This is a <strong>network partition</strong>.
+    <p>Mia checks her balance. We can still reach the primary, so it returns <strong>120 coins</strong> without asking the replica.</p>`,
+    operation:'Read', status:'Primary reachable', detail:'Replica disconnected', reply:'120 coins',
+    diagram:()=>pair(120,{split:true})
+  },
+  {
+    topic:'Write availability',
+    story:`Mia tries to buy 20 more coins. Unlike a read, this write needs both databases. The primary waits for the replica, but no reply arrives.
+    <p>Instead of making Mia wait forever, we return a <strong>timeout error</strong>. It means we couldn’t confirm the purchase, not that it definitely failed.</p>`,
+    operation:'Write', status:'Waiting for the replica', detail:'Last confirmed balance: 120 coins', reply:'Timed out', timeout:true,
+    diagram:()=>pair(120,{split:true})
+  },
+  {
+    topic:'The trade-off',
+    story:`<strong>More durability:</strong> A confirmed purchase survives if either copy survives.
+    <p><strong>Lower write availability:</strong> Both databases must save the purchase and the replica must reply. If each database is independently ready 99% of the time and the link always works, both are ready <strong>99% × 99% = 98.01%</strong> of the time.</p>
+    <p><strong>Higher write latency:</strong> Mia waits for the primary save + network round trip + replica save, instead of just the primary save.</p>`,
+    status:'2 of 2 saved', detail:'The primary and replica each hold the confirmed balance of 120 coins',
+    diagram:()=>`${pair(120,{send:false})}
+      <rect x="113" y="56" width="132" height="28" rx="14" fill="var(--up)" opacity=".15"/>
+      <text x="179" y="75" style="fill:var(--up)">2 of 2 saved</text>`
+  }
+]);
+</script>
+</html>

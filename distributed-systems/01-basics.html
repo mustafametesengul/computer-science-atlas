@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saving game coins · Distributed systems</title>
+<link rel="stylesheet" href="../shared/slides.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script src="../shared/page-transitions.js"></script>
+<header>
+  <h1><a class="course-brand" href="index.html">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 6 5 25H27Z" fill="none" stroke="var(--blue)" stroke-width="2"/>
+      <g fill="var(--blue)"><circle cx="16" cy="6" r="5"/><circle cx="5" cy="25" r="5"/><circle cx="27" cy="25" r="5"/></g>
+    </svg>
+    Distributed systems
+  </a></h1>
+  <h2 class="chapter-title">1 · Saving game coins</h2>
+  <a class="chapter-index-link" href="index.html#chapters">All chapters</a>
+</header>
+<main class="chapter-deck" hidden>
+  <section id="lesson">
+    <div id="story" tabindex="-1"></div>
+    <button class="primary" id="play" aria-controls="scene">▶ Play animation</button>
+  </section>
+  <aside aria-label="Mia’s balance">
+    <div id="scene"></div>
+  </aside>
+</main>
+<footer hidden>
+  <button id="back">Back</button>
+  <button id="previous-chapter" disabled hidden>Previous chapter</button>
+  <button class="primary" id="next">Next</button>
+  <a class="primary" id="next-chapter" href="02-durability.html" hidden>Next chapter</a>
+  <div class="slide-position">
+    <div class="tag" id="progress"></div>
+    <nav aria-label="Slides"></nav>
+  </div>
+</footer>
+<noscript><p>Enable JavaScript to view the interactive slides.</p></noscript>
+<script src="../shared/slides.js"></script>
+<script>
+const balanceTable = `
+  <text x="322" y="80">Player balances</text>
+  <rect x="192" y="100" width="260" height="132" rx="14" fill="#171f30" stroke="var(--line)"/>
+  <path d="M192 144H452M192 188H452M322 100V232" stroke="var(--line)"/>
+  <text x="257" y="128">Player</text><text x="387" y="128">Coins</text>
+  <text class="flow" x="257" y="172">Mia</text><text class="flow" x="387" y="172">100</text>
+  <text class="flow" x="257" y="216">Leo</text><text class="flow" x="387" y="216">40</text>`;
+
+startChapter([
+  {
+    topic:'What are we building?',
+    story:`Imagine we’re making an online game. Players can buy coins and spend them on items. We’ll build the part of the game that remembers how many coins each player has.
+    <p>Say Mia buys <strong>100 coins</strong> and closes the game without spending any. When she comes back the next day, the game should still show 100. That number is her <strong>balance</strong>. Our job is to save it and look it up when she returns.</p>`,
+    status:'Player balances', detail:'Mia has 100 coins and Leo has 40',
+    diagram:()=>balanceTable
+  },
+  {
+    topic:'What is a database?',
+    story:`The <strong>database</strong> is the software that stores and updates the records in this table. It keeps one record for each player’s coin balance.
+    <p>When Mia checks her coins, the game <strong>reads</strong> her balance from the database. When she buys coins, the game <strong>writes</strong> a new balance. Reading looks up a value; writing changes it.</p>`,
+    status:'Player balances', detail:'The database stores the player balance table. Mia has 100 coins and Leo has 40',
+    diagram:()=>`
+      <path d="M163 151H192" stroke="var(--muted)" stroke-width="2"/>
+      <g transform="translate(112 151)">${databaseIcon()}</g>
+      <text x="112" y="222">Database</text>
+      ${balanceTable}`
+  },
+  {
+    topic:'What is a disk?',
+    story:`A <strong>disk</strong> stores data even when the power is off. Here we use “disk” to mean storage like a hard drive or an SSD.
+    <p>When Mia buys coins, the game asks the database to update her balance. The database saves it to disk before the game confirms the purchase. That way, the database can look it up again after a restart.</p>`,
+    operation:'Write', status:'Database saves to disk before confirming the purchase', before:0, after:100,
+    diagram:balance=>`${database(270,'Database',balance)}
+      <text class="flow" id="disk-status" x="414" y="156" style="fill:var(--muted)"></text>`
+  },
+  {
+    topic:'One copy on disk',
+    story:`In our game, each database runs on its own computer and saves data to that computer’s disk.
+    <p>For now, we have <strong>just one database</strong>. If its disk breaks, where will the game get Mia’s balance? That’s the problem we’ll tackle next.</p>`,
+    status:'One copy on disk', detail:'The database saves Mia’s 100-coin balance to one disk',
+    diagram:()=>database(270,'Database',100)
+  }
+]);
+</script>
+</html>

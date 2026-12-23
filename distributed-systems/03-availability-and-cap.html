@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Availability and CAP · Distributed systems</title>
+<link rel="stylesheet" href="../shared/slides.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script src="../shared/page-transitions.js"></script>
+<header>
+  <h1><a class="course-brand" href="index.html">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 6 5 25H27Z" fill="none" stroke="var(--blue)" stroke-width="2"/>
+      <g fill="var(--blue)"><circle cx="16" cy="6" r="5"/><circle cx="5" cy="25" r="5"/><circle cx="27" cy="25" r="5"/></g>
+    </svg>
+    Distributed systems
+  </a></h1>
+  <h2 class="chapter-title">3 · Availability and CAP</h2>
+  <a class="chapter-index-link" href="index.html#chapters">All chapters</a>
+</header>
+<main class="chapter-deck" hidden>
+  <section id="lesson">
+    <div id="story" tabindex="-1"></div>
+    <button class="primary" id="play" aria-controls="scene">▶ Play animation</button>
+  </section>
+  <aside aria-label="Mia’s balance">
+    <div id="scene"></div>
+  </aside>
+</main>
+<footer hidden>
+  <button id="back">Back</button>
+  <a class="previous-chapter" id="previous-chapter" href="02-durability.html#last-slide" hidden>Previous chapter</a>
+  <button class="primary" id="next">Next</button>
+  <button class="primary" id="next-chapter" disabled hidden>Next chapter</button>
+  <div class="slide-position">
+    <div class="tag" id="progress"></div>
+    <nav aria-label="Slides"></nav>
+  </div>
+</footer>
+<noscript><p>Enable JavaScript to view the interactive slides.</p></noscript>
+<script src="../shared/slides.js"></script>
+<script>
+startChapter([
+  {
+    topic:'A third database',
+    story:`We could stop waiting for the replica. But then one disk failure could erase a confirmed purchase again.
+    <p>To keep two copies even when one replica is unreachable, we run a <strong>third database</strong> on another computer after the connection returns. We now have replicas A and B.</p>`,
+    status:'Adding a third database', detail:'Replica B receives 120 coins from the primary', setup:true,
+    diagram:()=>cluster(120,{balanceB:'—',sendA:false})
+  },
+  {
+    topic:'Why a majority',
+    story:`If we wait for all three databases, one broken link can still stop writes. Instead, we can require a <strong>majority</strong>: two out of three.
+    <p>The primary can pair with either replica. Any two majorities share a database, so only one side of a split can have a majority.</p>`,
+    status:'Two possible majorities', detail:'The primary pairs with either A or B',
+    diagram:()=>`
+      <g id="majorities" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="1">
+        <path pathLength="1" d="M88 88V48H258V88"/>
+        <path pathLength="1" d="M452 88V48H282V88"/>
+      </g>
+      ${database(88,'Replica A',120)}${database(270,'Primary',120)}${database(452,'Replica B',120)}`
+  },
+  {
+    topic:'Quorums',
+    story:`We adopt the majority rule. The group needed to confirm a write is called a <strong>quorum</strong>. For us, that’s the primary and one replica.
+    <p>This time B disconnects. Mia buys 20 coins. The primary and A save <strong>140 coins</strong>, so we can confirm the purchase without waiting for B.</p>`,
+    operation:'Write', status:'2 of 3 saved', before:120, after:140,
+    diagram:balance=>cluster(balance,{split:true})
+  },
+  {
+    topic:'CAP theorem',
+    story:`We confirmed Mia’s purchase without B, so B still has 120 coins. Now Mia checks her balance, but the game can only reach replica B.
+    <p>To avoid showing an old balance, we wait for the primary. That protects <strong>consistency</strong>, but if the split lasts forever, we can’t guarantee <strong>availability</strong>.</p>`,
+    operation:'Read', status:'Read blocked', detail:'No route to primary',
+    diagram:()=>cluster(140,{balanceB:120,split:true,send:false})
+  },
+  {
+    topic:'Recovery',
+    story:`The connection returns. We read <strong>140 coins</strong> from the primary and send the balance to Mia.
+    <p>To bring B up to date, the primary sends it the changes it missed.</p>`,
+    operation:'Read', status:'Reconnected', detail:'Balance unchanged', reply:'140 coins',
+    diagram:()=>cluster(140,{balanceB:120,sendA:false})
+  },
+  {
+    topic:'Purchase',
+    story:`Mia spends 140 coins on an item. If we subtract the coins first and the database crashes, she could pay without getting the item.
+    <p>To prevent that, we make both changes in <strong>one transaction</strong>. Either both happen or neither does.</p>`,
+    operation:'Write', status:'Item purchased', before:140, after:0,
+    diagram:balance=>cluster(balance)
+  }
+]);
+</script>
+</html>
