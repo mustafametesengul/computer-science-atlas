@@ -88,11 +88,15 @@ function drawFlood(flood,elapsed) {
   flood.lastElementChild.setAttribute('d',wave);
   flood.setAttribute('opacity',Math.max(0,Math.min(1,elapsed/250,(floodDuration-elapsed)/450)));
 }
+function labelPlayButton(playing) {
+  $('play').textContent = playing ? 'Replay animation' : 'Play animation';
+  $('play').classList.toggle('replay',playing);
+}
 function drawFigure({label,figure},playing) {
   $('scene').innerHTML = `<svg viewBox="0 0 540 374" role="img" aria-label="${label}">${figure()}</svg>`;
   const parts = $('scene').querySelectorAll('[data-step]');
   $('play').hidden = !parts.length;
-  $('play').textContent = playing ? '↻ Replay animation' : '▶ Play animation';
+  labelPlayButton(playing);
   if (!playing) return;
   for (const part of parts) {
     part.animate([{opacity:.1},{opacity:1}],{duration:300,delay:part.dataset.step*figureStepDuration,fill:'backwards'});
@@ -176,7 +180,7 @@ function draw(lesson,playing=false) {
   if (backup) finish = 800 + arrowDuration;
   if (disaster) finish = floodDuration;
   $('play').hidden = !finish;
-  $('play').textContent = playing ? '↻ Replay animation' : '▶ Play animation';
+  labelPlayButton(playing);
   const start = performance.now();
   const delay = restore ? readAfterRestore : 0;
   function tick(now) {

@@ -8,8 +8,8 @@
 <script src="../shared/page-transitions.js"></script>
 <header>
   <h1><a class="course-brand" href="index.html">
-    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-      <g fill="none" stroke="var(--blue)" stroke-width="2.5"><ellipse cx="16" cy="7" rx="11" ry="4"/><path d="M5 7V25a11 4 0 0 0 22 0V7M5 16a11 4 0 0 0 22 0"/></g>
+    <svg class="icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M5 7v18a11 4 0 0 0 22 0V7"/><ellipse cx="16" cy="7" rx="11" ry="4"/><path class="line" d="M5 16a11 4 0 0 0 22 0"/>
     </svg>
     Database internals
   </a></h1>
@@ -19,7 +19,7 @@
 <main class="chapter-deck" hidden>
   <section id="lesson">
     <div id="story" tabindex="-1"></div>
-    <button class="primary" id="play" aria-controls="scene">▶ Play animation</button>
+    <button class="primary" id="play" aria-controls="scene">Play animation</button>
   </section>
   <aside aria-label="Diagram">
     <div id="scene"></div>
@@ -37,23 +37,8 @@
 </footer>
 <noscript><p>Enable JavaScript to view the interactive slides.</p></noscript>
 <script src="../shared/slides.js"></script>
+<script src="../shared/figures.js"></script>
 <script>
-const tint = color => `color-mix(in srgb, ${color} 22%, #171f30)`;
-const box = (x,y,width,height,color='var(--line)',fill='#171f30') =>
-  `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="9" fill="${fill}" stroke="${color}" stroke-width="2"/>`;
-const text = (x,y,content,style='',color='var(--ink)') =>
-  `<text x="${x}" y="${y}" class="${style}" style="fill:${color}">${content}</text>`;
-const reveal = (step,content) => `<g data-step="${step}">${content}</g>`;
-function pointer(points,color='var(--muted)') {
-  const [[fromX,fromY],[x,y]] = points.slice(-2);
-  const angle = Math.atan2(y-fromY,x-fromX)*180/Math.PI;
-  return `<path d="M${points.map(point=>point.join(' ')).join('L')}" fill="none" stroke="${color}" stroke-width="2.5"/>
-    <path d="M-8-5L0 0L-8 5Z" transform="translate(${x} ${y}) rotate(${angle})" fill="${color}"/>`;
-}
-const card = (x,y,width,height,title,detail,color) =>
-  box(x,y,width,height,color) + text(x+width/2,y+height/2-6,title) +
-  text(x+width/2,y+height/2+18,detail,'cell','var(--muted)');
-
 function layers() {
   return reveal(0,box(170,14,200,40,'var(--read)') + text(270,39,'Mia’s query','flow')) + [
     ['Transport','receives the request'],
