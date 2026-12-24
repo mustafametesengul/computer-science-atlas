@@ -91,7 +91,7 @@ main { padding:40px 0 }
 .map-world {
   --map-grid-step:22px;
   position:relative; isolation:isolate; display:grid; width:max-content;
-  grid-template:repeat(8,calc(8 * var(--map-grid-step))) / repeat(9,calc(10 * var(--map-grid-step)));
+  grid-template:repeat(9,calc(8 * var(--map-grid-step))) / repeat(9,calc(10 * var(--map-grid-step)));
   padding:0 calc(var(--map-grid-step) / 2) calc(var(--map-grid-step) / 2);
   background:radial-gradient(#212b3c 1px,transparent 1.5px) 0 calc(var(--map-grid-step) / -2)/var(--map-grid-step) var(--map-grid-step);
 }
