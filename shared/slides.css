@@ -91,7 +91,7 @@ main { padding:40px 0 }
 .map-world {
   --map-grid-step:22px;
   position:relative; isolation:isolate; display:grid; width:max-content;
-  grid-template:repeat(9,calc(8 * var(--map-grid-step))) / repeat(9,calc(10 * var(--map-grid-step)));
+  grid-template:repeat(9,calc(8 * var(--map-grid-step))) / repeat(7,calc(10 * var(--map-grid-step)));
   padding:0 calc(var(--map-grid-step) / 2) calc(var(--map-grid-step) / 2);
   background:radial-gradient(#212b3c 1px,transparent 1.5px) 0 calc(var(--map-grid-step) / -2)/var(--map-grid-step) var(--map-grid-step);
 }
@@ -100,7 +100,6 @@ main { padding:40px 0 }
 .map-wires marker path { fill:currentColor }
 .map-nodes { display:contents }
 .map-node { --wire-turn:.5; grid-area:var(--rank) / var(--lane); place-self:center; width:calc(8 * var(--map-grid-step)); list-style:none; scroll-margin:20px }
-#map-linear { --wire-turn:.25 }
 .map-node:target { outline:2px solid var(--blue); outline-offset:4px; border-radius:8px }
 .map-course { --accent:var(--blue); display:grid; grid-template-columns:30px minmax(0,1fr); align-content:center; align-items:center; gap:4px 8px; min-height:calc(4 * var(--map-grid-step)); padding:8px; color:var(--ink); text-decoration:none; border:1px solid #68768e; border-radius:8px; background:#263248 }
 .map-course .icon { --blue:var(--accent); grid-row:1 / span 2; width:24px; height:24px }
