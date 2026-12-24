@@ -40,7 +40,8 @@ main { padding:40px 0 }
 .course-grid,.chapter-list { display:grid; gap:16px; list-style:none; margin:26px 0 0; padding:0 }
 .chapter-list { margin-top:16px; gap:10px }
 .course-grid { grid-template-columns:repeat(4,minmax(0,1fr)) }
-:is(.course-grid,.chapter-list) a { height:100%; color:var(--ink); border:1px solid var(--line); border-radius:12px; background:#171f30; text-decoration:none }
+:is(.course-grid a,.chapter-list a) { color:var(--ink); border:1px solid var(--line); border-radius:12px; background:#171f30; text-decoration:none }
+:is(.course-grid,.chapter-list) a { height:100% }
 .course-grid a { display:flex; flex-direction:column; overflow:hidden }
 .course-cover { display:grid; place-items:center; height:140px; border-bottom:1px solid var(--line) }
 .course-cover svg { width:68px; height:68px }
@@ -55,6 +56,59 @@ main { padding:40px 0 }
 .chapter-list a::after { grid-area:1 / 3 / span 2 }
 .chapter-number { position:relative; grid-row:span 2; display:grid; place-items:center; width:44px; height:44px; border-radius:8px; background:color-mix(in srgb,var(--blue) 14%,transparent); color:var(--blue); font:600 17px ui-monospace,Consolas,monospace }
 .chapter-description { color:var(--muted) }
+.map-dialog { flex-direction:column; width:min(1440px,calc(100% - 24px)); height:min(880px,calc(100dvh - 24px)); max-width:none; max-height:none; padding:16px; scrollbar-width:none; border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink) }
+.map-dialog[open] { display:flex }
+.map-dialog::backdrop { background:#050811c9 }
+@media(prefers-reduced-motion:no-preference) {
+  .map-dialog {
+    opacity:0;
+    transform:translateY(6px);
+    transition:opacity .18s ease,transform .18s ease,display .18s allow-discrete,overlay .18s allow-discrete;
+  }
+  .map-dialog[open] { opacity:1; transform:none }
+  .map-dialog::backdrop { opacity:0; transition:opacity .18s ease,display .18s allow-discrete,overlay .18s allow-discrete }
+  .map-dialog[open]::backdrop { opacity:1 }
+  @starting-style {
+    .map-dialog[open] { opacity:0; transform:translateY(6px) }
+    .map-dialog[open]::backdrop { opacity:0 }
+  }
+}
+:root.map-modal-active { overflow:hidden; scrollbar-gutter:auto; padding-inline-end:var(--map-page-gutter) }
+.map-dialog-heading { display:grid; grid-template:"title controls close" / auto 1fr auto; align-items:center; gap:6px 16px }
+.map-dialog-heading > h2 { grid-area:title; font-size:clamp(20px,3vw,26px) }
+.map-dialog-heading > form { grid-area:close; justify-self:end }
+.map-dialog-heading .map-controls { grid-area:controls; display:flex; flex-wrap:wrap; justify-content:center; gap:2px 16px; margin:0; color:var(--muted); font-size:13px }
+@media(max-width:600px) {
+  .map-dialog-heading { grid-template:"title close" "controls controls" / minmax(0,1fr) auto; row-gap:8px }
+  .map-dialog-heading .map-controls { justify-content:flex-start }
+}
+.course-index .catalog-title { margin-top:36px }
+.icon-library { position:absolute; width:0; height:0 }
+.map-viewport { flex:1; min-height:min(220px,40dvh); margin-top:12px; overflow:auto; overflow-anchor:none; scrollbar-width:none; border:1px solid var(--line); border-radius:12px; background:#090e17 }
+.map-viewport:focus-visible { outline:3px solid var(--blue); outline-offset:3px }
+.map-viewport.can-drag { cursor:grab }
+.map-viewport.is-dragging,.map-viewport.is-dragging a { cursor:grabbing; user-select:none }
+.map-world {
+  --map-grid-step:22px;
+  position:relative; isolation:isolate; display:grid; width:max-content;
+  grid-template:repeat(8,calc(8 * var(--map-grid-step))) / repeat(9,calc(10 * var(--map-grid-step)));
+  padding:0 calc(var(--map-grid-step) / 2) calc(var(--map-grid-step) / 2);
+  background:radial-gradient(#212b3c 1px,transparent 1.5px) 0 calc(var(--map-grid-step) / -2)/var(--map-grid-step) var(--map-grid-step);
+}
+.map-wires { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; color:#7d8ba5 }
+.map-wires > path { fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; marker-end:url(#map-tip) }
+.map-wires marker path { fill:currentColor }
+.map-nodes { display:contents }
+.map-node { --wire-turn:.5; grid-area:var(--rank) / var(--lane); place-self:center; width:calc(8 * var(--map-grid-step)); list-style:none; scroll-margin:20px }
+#map-linear { --wire-turn:.25 }
+.map-node:target { outline:2px solid var(--blue); outline-offset:4px; border-radius:8px }
+.map-course { --accent:var(--blue); display:grid; grid-template-columns:30px minmax(0,1fr); align-content:center; align-items:center; gap:4px 8px; min-height:calc(4 * var(--map-grid-step)); padding:8px; color:var(--ink); text-decoration:none; border:1px solid #68768e; border-radius:8px; background:#263248 }
+.map-course .icon { --blue:var(--accent); grid-row:1 / span 2; width:24px; height:24px }
+.map-course strong { font-size:14px; line-height:1.2 }
+.map-course span { grid-column:2; color:#e0e7f7; font-size:12px; line-height:1.3 }
+.map-course small { grid-column:2; color:#e0e7f7; font-size:10px; line-height:1.15 }
+a.map-course small { color:#b0f6d8 }
+.map-course.map-start { --accent:#ebc68c; border-color:#a5895e; background:#302a22 }
 .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
 .tag { color:var(--blue); text-align:center }
 #story { font-size:clamp(16px,1.25vw,17.5px); line-height:1.65 }
@@ -65,18 +119,20 @@ button,a.primary,.chapter-index-link,.previous-chapter { cursor:pointer; backgro
 .previous-chapter { text-decoration:none }
 .primary { --button-depth:#625991; background:var(--blue); border-color:var(--blue); color:var(--paper) }
 a.primary { background:var(--blue); border-color:var(--blue); color:var(--paper); text-decoration:none }
-#back,.chapter-index-link,.previous-chapter { --button-depth:var(--line) }
+#back,.chapter-index-link,.previous-chapter,.secondary { --button-depth:var(--line) }
 :is(button:not(:disabled),a.primary,.chapter-index-link,.previous-chapter) { box-shadow:0 4px 0 var(--button-depth,transparent) }
 :is(button:not(:disabled),a.primary,.chapter-index-link,.previous-chapter):active { box-shadow:0 1px 0 var(--button-depth,transparent) }
 @media(hover:hover) {
   .course-brand:hover { color:var(--blue) }
-  :is(.course-grid,.chapter-list) a:hover { background:#1b2437; border-color:#827ca4; box-shadow:0 0 0 1px #827ca4 }
+  :is(.course-grid a,.chapter-list a):hover { background:#1b2437; border-color:#827ca4; box-shadow:0 0 0 1px #827ca4 }
+  a.map-course:hover { background:#303e56; border-color:#8c9bb3 }
   .primary:not(:disabled):hover { background:#c3b7ff; border-color:#c3b7ff }
-  #back:hover,.chapter-index-link:hover,.previous-chapter:hover { background:#181e30; border-color:#827ca4 }
+  #back:hover,.chapter-index-link:hover,.previous-chapter:hover,.secondary:hover { background:#181e30; border-color:#827ca4 }
   nav button:hover::before { background:#9187cc }
 }
 .course-brand:active { opacity:.8 }
-:is(.course-grid,.chapter-list) a:active { background:#131b2b }
+:is(.course-grid a,.chapter-list a):active { background:#131b2b }
+a.map-course:active { background:#202b3e }
 button:disabled { opacity:.4; cursor:default }
 aside { background:#171f30; border:1px solid var(--line); border-radius:12px; overflow:hidden }
 #play { margin-top:22px; padding:12px 20px; font-size:16px; min-width:200px }
@@ -112,7 +168,7 @@ nav button[aria-current]::before { background:var(--blue) }
   .course-brand { transition:opacity .14s ease-out }
   .course-brand:active { transition-duration:.08s }
   ::view-transition-group(*) { animation-duration:.15s }
-  :is(.course-grid,.chapter-list) a { transition:background-color .12s,border-color .12s,box-shadow .12s }
+  :is(.course-grid a,.chapter-list a,a.map-course) { transition:background-color .12s,border-color .12s,box-shadow .12s }
   .mouth { transition:transform .45s ease-in-out }
   .worry { transition:opacity .4s ease-in }
   :is(button:not(:disabled),a.primary,.chapter-index-link,.previous-chapter) { transition:background-color .2s,color .2s,border-color .2s,transform .14s ease-out,box-shadow .14s ease-out }
