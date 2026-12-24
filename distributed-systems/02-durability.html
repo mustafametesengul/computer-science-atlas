@@ -64,7 +64,7 @@ startChapter([
   {
     topic:'Write request',
     story:`At noon, Mia buys 20 coins. We <strong>write</strong> the new balance to disk and confirm <strong>120 coins</strong>.
-    <p>By every local measure the purchase is safe: committed and flushed. Yet the backup still says 100, and will until midnight, so those 20 coins exist on one disk only.</p>
+    <p>By every local measure the purchase is safe: committed and written to disk. Yet the backup still says 100, and will until midnight, so those 20 coins exist on one disk only.</p>
     <p>That gap is easy to forget because nothing looks wrong. The system behaves perfectly right up to the moment it matters.</p>`,
     operation:'Write', status:'Buy 20 coins', before:100, after:120,
     diagram:balance=>database(88,'Backup',100,'backup')+database(270,'Database',balance)
@@ -121,7 +121,7 @@ startChapter([
     topic:'The trade-off',
     story:`<strong>More durability:</strong> a confirmed purchase survives if either copy survives.
     <p><strong>Lower write availability:</strong> if each database is independently ready 99% of the time and the link never fails, both are ready <strong>99% × 99% = 98.01%</strong> of the time. That is roughly 7 days a year without writes, instead of under 4.</p>
-    <p><strong>Higher write latency:</strong> Mia now waits for a network round trip and the replica’s save too. Within a city that round trip can be about a millisecond; across an ocean it is tens of milliseconds, and the speed of light sets the floor.</p>`,
+    <p><strong>Higher write latency</strong> (slower writes): Mia now waits for a network round trip and the replica’s save too. Within a city that round trip can be about a millisecond; across an ocean it is tens of milliseconds, and the speed of light sets the floor.</p>`,
     status:'2 of 2 saved', detail:'The primary and replica each hold the confirmed balance of 120 coins',
     diagram:()=>`${pair(120,{send:false})}
       <rect x="113" y="56" width="132" height="28" rx="14" fill="var(--up)" opacity=".15"/>

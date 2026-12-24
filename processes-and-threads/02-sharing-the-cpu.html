@@ -109,8 +109,8 @@ startChapter([
   {
     topic:'Context switch',
     story:`A core’s state is mostly its <strong>registers</strong>, including the program counter and stack pointer. To switch, the kernel saves one set, restores another and, when changing process, switches page tables too. This is a <strong>context switch</strong>.
-    <p>The direct cost is typically a few microseconds. The hidden cost is often larger: the newcomer finds the caches and TLB full of someone else’s data, and runs slowly until they warm up.</p>
-    <p>That’s why a server with thousands of busy threads can spend much of its time switching rather than working, and why event loops, which juggle many connections on a few threads, became popular.</p>`,
+    <p>The direct cost is typically a few microseconds. The hidden cost is often larger: the newcomer finds the caches and TLB (which remembers address translations) full of someone else’s data, and runs slowly until they warm up.</p>
+    <p>That’s why a server with thousands of busy threads can spend much of its time switching rather than working, and why event loops, which handle events from many connections on a few threads, became popular.</p>`,
     label:'The CPU registers of process A are saved, those of process B are loaded, and B runs',
     figure:contextSwitch
   },
@@ -118,13 +118,13 @@ startChapter([
     topic:'Who decides when?',
     story:`A program stuck in an endless loop never offers to give up its core. So before running it, the kernel sets a hardware <strong>timer</strong>. When the timer fires, the CPU is interrupted, control jumps into the kernel and the <strong>scheduler</strong> may pick someone else. This is <strong>preemption</strong>.
     <p>The program can’t refuse and doesn’t notice. That is great for the system’s health, but it means your code can be paused between any two instructions.</p>
-    <p>The alternative, <strong>cooperative</strong> multitasking, relies on tasks to yield by themselves. Windows 3.x and classic Mac OS worked this way, and one hung program could freeze everything. The idea lives on in async code: a function that never awaits stalls its whole event loop.</p>`
+    <p>The alternative, <strong>cooperative</strong> multitasking, relies on tasks to yield by themselves. Windows 3.x and classic Mac OS worked this way, and one hung program could freeze everything. The idea lives on in async code: a function that never pauses to wait (<em>await</em>) stalls its whole event loop.</p>`
   },
   {
     topic:'Running, ready or waiting',
     story:`At any moment a process (strictly, each of its threads) is <strong>running</strong> on a core, <strong>ready</strong> for a turn, or <strong>waiting</strong> for something such as disk data, a network packet or a lock. The scheduler only picks from the ready ones.
     <p>This explains two very different kinds of slow. <strong>CPU-bound</strong> work is mostly running or ready, so more or faster cores help. <strong>I/O-bound</strong> work is mostly waiting, so they barely matter.</p>
-    <p>On Linux, “load average” also counts tasks in uninterruptible sleep, often waiting on a disk. A high load doesn’t necessarily mean the CPUs are busy.</p>`,
+    <p>Linux’s “load average”, a common gauge of how busy a machine is, also counts some waiting tasks, often ones stuck on a disk. A high load doesn’t necessarily mean the CPUs are busy.</p>`,
     label:'A process moves from ready to running, back to ready or to waiting, and from waiting to ready',
     figure:states
   },
@@ -132,7 +132,7 @@ startChapter([
     topic:'Waiting is a chance',
     story:`In the time of one SSD read, a core could run hundreds of thousands of instructions. So the kernel marks the reader as waiting and runs something else. When the data arrives, the device interrupts, and the reader becomes ready again.
     <p>From the program’s point of view, an ordinary read simply returned later.</p>
-    <p>Overlapping waits like this is how one core can serve many slow clients. It’s the idea behind both multithreading and async I/O. They differ mainly in who remembers what each task was doing: the kernel, with a stack per thread, or your program’s runtime.</p>`,
+    <p>Overlapping waits like this is how one core can serve many slow clients. It’s the idea behind both multithreading and async I/O. They differ mainly in who remembers what each task was doing: the kernel, with a stack per thread, or your program’s runtime (your language’s supporting code).</p>`,
     label:'While process A waits for the disk, process B uses the core',
     figure:waiting
   },
@@ -140,7 +140,7 @@ startChapter([
     topic:'Concurrency and parallelism',
     story:`<strong>Concurrency</strong> is making progress on several tasks during the same period; a single core does it by taking turns. <strong>Parallelism</strong> is running them at the same instant, which needs several cores or machines.
     <p>The difference matters in practice. Concurrency helps when work is mostly waiting. Parallelism helps when it is mostly computing, and only for the parts that can be split.</p>
-    <p>Some runtimes separate the two sharply. JavaScript runs your code on one thread per event loop, and standard CPython has long let only one thread at a time run Python code, so CPU-heavy Python often uses several processes.</p>`,
+    <p>Some runtimes separate the two sharply. JavaScript runs your code on one thread per event loop, and CPython, the standard Python interpreter, has long let only one thread at a time run Python code, so CPU-heavy Python often uses several processes.</p>`,
     label:'One core alternates between two processes, while two cores run both at the same time',
     figure:cores
   }

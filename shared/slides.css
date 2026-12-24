@@ -27,7 +27,7 @@ main { padding:40px 0 }
 .chapter-deck { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:24px 5.5%; min-height:clamp(480px,72vh,740px) }
 .course-index h2 { margin:0; font-size:clamp(24px,3.5vw,30px); font-weight:600; line-height:1.2; text-wrap:balance }
 .course-index p { color:var(--muted) }
-.course-index > p { text-wrap:balance }
+.course-index > p { max-width:44rem; text-wrap:pretty }
 .course-index h2#chapters { margin-top:36px; font-size:20px }
 .course-cover { background:radial-gradient(#2b354b .85px,transparent 1px) center/16px 16px,#111827 }
 .course-hero { display:grid; justify-items:start; gap:20px }

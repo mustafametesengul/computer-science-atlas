@@ -62,7 +62,7 @@ startChapter([
   {
     topic:'Saving to disk',
     story:`Mia buys <strong>100 coins</strong>. The database saves her new balance to disk before the game confirms the purchase, so a restart can’t erase it.
-    <p>In practice it typically appends the change to a <strong>write-ahead log</strong> and waits until that is durably stored before answering. The table’s own pages can be updated later.</p>
+    <p>In practice it typically appends the change to a <strong>write-ahead log</strong>, a running list of changes, and waits until that is durably stored before answering. The table’s own pages can be updated later.</p>
     <p>That wait is the first trade-off. Confirming from memory would be much faster, and a power cut would silently lose purchases that players had been told succeeded. A confirmation is a promise.</p>`,
     operation:'Write', status:'Database saves to disk before confirming the purchase', before:0, after:100,
     diagram:balance=>`${database(270,'Database',balance)}

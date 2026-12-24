@@ -43,7 +43,7 @@ startChapter([
     topic:'A third database',
     story:`We could stop waiting for the replica, but then one disk failure could again erase a confirmed purchase.
     <p>To keep two copies even when one replica is unreachable, we need a spare. Once the connection returns, we add a <strong>third database</strong>, giving us replicas A and B.</p>
-    <p>A new replica starts empty. It receives a snapshot of the data, then the changes made since, until it has caught up. Only then does it count as a copy. That takes time, so the spare should exist <em>before</em> you need it.</p>`,
+    <p>A new replica starts empty. It receives a snapshot (a copy as of one moment), then the changes made since, until it has caught up. Only then does it count as a copy. That takes time, so the spare should exist <em>before</em> you need it.</p>`,
     status:'Adding a third database', detail:'Replica B receives 120 coins from the primary', setup:true,
     diagram:()=>cluster(120,{balanceB:'—',sendA:false})
   },
@@ -64,7 +64,7 @@ startChapter([
     topic:'Quorums',
     story:`The group needed to confirm a write is a <strong>quorum</strong>, here the primary and one replica. This time B disconnects. Mia buys 20 coins; the primary and A save <strong>140 coins</strong>, and we confirm without B.
     <p>Counting copies isn’t enough, though. If the primary dies, a majority must agree on a successor, and it must not be missing confirmed writes.</p>
-    <p>Each leader also gets a <strong>term number</strong> that only grows, so a revived old primary is recognized as stale and ignored. Getting these rules right is what consensus algorithms such as <strong>Raft</strong> and Paxos are for.</p>`,
+    <p>Each leader also gets a <strong>term number</strong> that only grows, so a revived old primary is recognized as stale and ignored. Getting these rules right is what consensus algorithms, rules for reaching agreement, such as <strong>Raft</strong> and Paxos, are for.</p>`,
     operation:'Write', status:'2 of 3 saved', before:120, after:140,
     diagram:balance=>cluster(balance,{split:true})
   },
@@ -72,7 +72,7 @@ startChapter([
     topic:'CAP theorem',
     story:`B missed that write and still says 120. Now the game can reach only B, and Mia asks for her balance. We could answer with stale data, or wait until the primary is reachable. We wait, choosing <strong>consistency</strong> over <strong>availability</strong>.
     <p>That is the <strong>CAP theorem</strong>: during a network partition, a system can’t guarantee both. It’s often summed up as “pick two of three”, but partitions aren’t optional. The real choice is what to do when one happens.</p>
-    <p>Even without a partition there’s a trade-off, between latency and consistency. The <strong>PACELC</strong> formulation adds that half.</p>`,
+    <p>Even without a partition there’s a trade-off, between latency (response time) and consistency. The <strong>PACELC</strong> formulation adds that half.</p>`,
     operation:'Read', status:'Read blocked', detail:'No route to primary',
     diagram:()=>cluster(140,{balanceB:120,split:true,send:false})
   },
@@ -88,7 +88,7 @@ startChapter([
     topic:'Purchase',
     story:`Mia spends 140 coins on an item. Taking the coins and granting the item are two changes, and a crash between them could take her money and give nothing. <strong>One transaction</strong> makes them atomic: both happen or neither does.
     <p>This is easy because both records live in the same database. Put coins and inventory in separate services and there’s no single commit to rely on.</p>
-    <p>You then need <strong>two-phase commit</strong>, which can stall if its coordinator fails, or a <strong>saga</strong>: a series of local steps, each with a way to undo it. Keeping related data together is often the best trick of all.</p>`,
+    <p>You then need <strong>two-phase commit</strong>, where a coordinator asks everyone to prepare before committing (and can stall everyone if it fails), or a <strong>saga</strong>: a series of local steps, each with a way to undo it. Keeping related data together is often the best trick of all.</p>`,
     operation:'Write', status:'Item purchased', before:140, after:0,
     diagram:balance=>cluster(balance)
   }

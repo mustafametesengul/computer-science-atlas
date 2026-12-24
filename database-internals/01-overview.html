@@ -132,14 +132,14 @@ startChapter([
   {
     topic:'Inside a database',
     story:`A <strong>database management system</strong> turns requests into disk and memory operations. Most are built from similar layers, though real products blur the lines.
-    <p>The <strong>transport</strong> layer talks to clients and other nodes. The <strong>query processor</strong> parses a query, checks it and lets an optimizer choose a plan, using statistics about the data. The <strong>execution engine</strong> runs the plan, locally or on other nodes, on top of the <strong>storage engine</strong>.</p>
-    <p>SQL says what you want, not how to get it. That gap is why the same query can take a millisecond or a minute, and why stale statistics can quietly ruin a good plan.</p>`,
+    <p>The <strong>transport</strong> layer talks to clients and other nodes (database servers). The <strong>query processor</strong> parses a query, checks it and lets an optimizer choose a plan, using statistics about the data. The <strong>execution engine</strong> runs the plan, locally or on other nodes, on top of the <strong>storage engine</strong>.</p>
+    <p>SQL, the usual query language, says what you want, not how to get it. That gap is why the same query can take a millisecond or a minute, and why stale statistics can quietly ruin a good plan.</p>`,
     label:'A query passes through the transport layer, query processor, execution engine and storage engine',
     figure:layers
   },
   {
     topic:'The storage engine',
-    story:`The <strong>storage engine</strong> does the physical work. <strong>Access methods</strong>, such as heap files, B-Trees and LSM Trees, organize data. The <strong>buffer manager</strong> keeps pages in RAM, and the <strong>recovery manager</strong> keeps a log to restore the database after a crash.
+    story:`The <strong>storage engine</strong> does the physical work. <strong>Access methods</strong>, organize data: heap files (unordered), B-Trees (sorted trees) and LSM Trees (sorted files, merged over time). The <strong>buffer manager</strong> keeps pages in RAM, and the <strong>recovery manager</strong> keeps a log to restore the database after a crash.
     <p>The <strong>transaction manager</strong> keeps the data logically consistent, while the <strong>lock manager</strong> stops concurrent operations from damaging it physically. Together they provide <strong>concurrency control</strong>.</p>
     <p>Why not leave caching to the operating system? A database wants a say in what stays in memory and, above all, in when a changed page may reach disk, because recovery depends on that order.</p>`,
     label:'The storage engine contains transaction, lock, buffer and recovery managers, and access methods',
@@ -172,8 +172,8 @@ startChapter([
   },
   {
     topic:'Rows or columns',
-    story:`A <strong>row-oriented</strong> database keeps each record’s values together, which suits reading or writing whole records (OLTP). A <strong>column-oriented</strong> one keeps each column’s values together, which suits analytics (OLAP) that scan millions of rows but only a few columns.
-    <p>Reading less is only the start. Values of one type sit side by side, so they <strong>compress</strong> well, for example with run-length or dictionary encoding, and a CPU can process them in batches with SIMD instructions.</p>
+    story:`A <strong>row-oriented</strong> database keeps each record’s values together, which suits reading or writing whole records, as in many small transactions (OLTP). A <strong>column-oriented</strong> one keeps each column’s values together, which suits analytics (OLAP) that scan millions of rows but only a few columns.
+    <p>Reading less is only the start. Values of one type sit side by side, so they <strong>compress</strong> well, for example by storing a repeated value once with a count, and SIMD instructions let a CPU process several at once.</p>
     <p>The price is paid on whole rows: rebuilding one means gathering its values from many places, matched by position or id.</p>`,
     label:'To add up balances, the row layout loads all nine values while the column layout loads only the three balance values',
     figure:storageLayout
@@ -190,14 +190,14 @@ startChapter([
   {
     topic:'Data and index files',
     story:`Databases manage their own files, split into <strong>pages</strong>, to waste little space, find records in few steps and change little per update. <strong>Data files</strong> hold records; <strong>index files</strong>, usually much smaller, say where they are.
-    <p>The diagram shows a <strong>heap file</strong>, where records sit in no particular order, often as written. A hashed file picks a bucket by the key’s hash. An index-organized table keeps the records inside the index itself.</p>
+    <p>The diagram shows a <strong>heap file</strong>, where records sit in no particular order, often as written. A hashed file picks a bucket by the key’s hash (a number computed from it). An index-organized table keeps the records inside the index itself.</p>
     <p>When records follow an index’s key order, it is <strong>clustered</strong>, and range scans become sequential reads. Records can only be sorted one way, so a table has at most one.</p>`,
     label:'The database looks up Mia in an index file, then follows it to her record in page 1 of the data file',
     figure:heapLookup
   },
   {
     topic:'Primary and secondary indexes',
-    story:`The <strong>primary index</strong> usually uses the primary key. <strong>Secondary indexes</strong> find records other ways, such as by name.
+    story:`The <strong>primary index</strong> usually uses the primary key, which uniquely identifies a row. <strong>Secondary indexes</strong> find records other ways, such as by name.
     <p>What should a secondary index store? A direct location makes reads fast, but if a record moves, every index pointing to it must change. Storing the primary key adds a second lookup, but a move only touches the primary index.</p>
     <p>MySQL’s InnoDB takes the second route. PostgreSQL points to the row’s physical location, so an update, which writes a new row version, may have to touch every index. A hybrid stores both and falls back to the key when the location is stale.</p>`,
     label:'A secondary index can point directly to data, or go through the primary index',
