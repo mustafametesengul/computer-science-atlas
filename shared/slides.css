@@ -30,7 +30,6 @@ main { padding:40px 0 }
 .course-index p { color:var(--muted) }
 .course-index > p { max-width:44rem; text-wrap:pretty }
 .course-index h2#chapters { margin-top:36px; font-size:20px }
-.subject-title { margin:36px 0 0; font-size:20px; font-weight:600 }
 .course-cover { background:radial-gradient(#2b354b .85px,transparent 1px) center/16px 16px,#111827 }
 .course-hero { display:grid; justify-items:start; gap:20px }
 .course-hero svg { order:-1; width:56px; height:56px; padding:9px; border-radius:8px; background:color-mix(in srgb,var(--blue) 14%,transparent) }

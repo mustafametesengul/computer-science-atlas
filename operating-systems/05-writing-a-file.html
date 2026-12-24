@@ -29,7 +29,7 @@
   <button id="back">Back</button>
   <a class="previous-chapter" id="previous-chapter" href="04-files-and-file-systems.html#last-slide" hidden>Previous chapter</a>
   <button class="primary" id="next">Next</button>
-  <a class="primary" id="next-chapter" href="../database-internals/index.html" hidden>Next course</a>
+  <a class="primary" id="next-chapter" href="../database-systems/index.html" hidden>Next course</a>
   <div class="slide-position">
     <div class="tag" id="progress"></div>
     <nav aria-label="Slides"></nav>
@@ -99,7 +99,7 @@ startChapter([
   {
     topic:'Saving a file is not a transaction',
     story:`A successful sync answers one question: have the file changes reached persistent storage? It doesn't make a group of writes all-or-nothing. If power goes out before a save finishes, some changes might already be on the drive and others might be missing.
-    <p>That distinction matters when a database, for example, has to subtract money from one balance and add it to another. <strong>Database internals</strong> picks up here: how can a database confirm both changes together and recover if it crashes partway through?</p>`
+    <p>That distinction matters when a database, for example, has to subtract money from one balance and add it to another. <strong>Database systems</strong> picks up here: how can a database confirm both changes together and recover if it crashes partway through?</p>`
   }
 ]);
 </script>
