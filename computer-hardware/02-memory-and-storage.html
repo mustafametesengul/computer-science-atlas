@@ -52,7 +52,7 @@ function distances() {
   return text(100,34,'Where','cell','var(--muted)') + text(264,34,'Real time','cell','var(--muted)') +
     text(432,34,'If 1 ns took 1 s','cell','var(--muted)') +
     [
-      ['CPU cache','about 1 ns','1 second'],
+      ['L1 cache','about 1 ns','1 second'],
       ['RAM','about 100 ns','2 minutes'],
       ['SSD','about 100 µs','1 day'],
       ['Hard drive','about 10 ms','4 months']
@@ -76,8 +76,16 @@ function addresses() {
 
 startChapter([
   {
+    topic:'A place for everything',
+    story:`To your code, a variable, a file and a response from a server are all just data. To the machine they sit in very different places, with speeds that differ by factors of thousands or more.
+    <p>Think of a desk and a library. What you’re working on sits on the desk, within reach, but the desk is small. Everything else is on the shelves: plenty of room, but you have to get up and fetch it.</p>
+    <p>This chapter explains why computers are built that way, how data is found, how far apart these places really are, and what happens when the power goes off or memory runs out.</p>`,
+    label:'The four chapters of this course. You are on chapter 2, Memory and storage',
+    figure:()=>courseMap('hardware',2)
+  },
+  {
     topic:'One job, different speeds',
-    story:`Why not build the whole machine from the fastest memory? Cache memory (SRAM) typically spends six transistors (tiny electronic switches) on every bit. RAM (DRAM) needs one transistor and a capacitor, a tiny store of charge that leaks and must be constantly refreshed. Flash (the chips in SSDs) and spinning disks are cheaper still.
+    story:`Why not build the whole machine from the fastest memory? Mainly because it’s expensive and takes up room. Cache memory (SRAM) typically spends six transistors on every bit. RAM (DRAM) needs one transistor and a capacitor, a tiny store of charge that leaks and must be constantly refreshed. Flash (the chips in SSDs) and spinning disks are cheaper still.
     <p>Physics adds to it: a bigger memory takes longer to search and sits farther from the core. So computers stack them, each level acting as a buffer for the one below.</p>
     <p>It works because of <strong>locality</strong>: programs tend to reuse data they just touched, and to touch its neighbours next. When that holds, you get nearly the speed of the top with the size of the bottom.</p>`,
     label:'From fastest and smallest to slowest and biggest: registers, caches, RAM, SSD and hard drive',
@@ -86,23 +94,23 @@ startChapter([
   {
     topic:'Addresses',
     story:`To a program, memory is one long row of byte-sized slots, each with an <strong>address</strong>. A pointer is simply an address stored as a number.
-    <p>The hardware doesn’t fetch single bytes, though. Caches load a whole <strong>cache line</strong>, usually 64 bytes, so a value’s neighbours come along for free. That’s why walking an array (items side by side) is far faster than following a linked list (scattered items, each pointing to the next), even with the same number of items.</p>
+    <p>The hardware doesn’t fetch single bytes, though. Caches load a whole <strong>cache line</strong>, usually 64 bytes, so a value’s neighbours come along for free. That’s why walking an array is far faster than following a linked list, even with the same number of items.</p>
     <p>Disks do the same at a larger scale, in blocks often 4 KiB. File systems and databases are shaped around reading a useful chunk at once.</p>`,
     label:'Four memory slots with addresses 4000 to 4003 holding 20, 22, 42 and 0',
     figure:addresses
   },
   {
     topic:'Registers and caches',
-    story:`A core computes on values in its <strong>registers</strong>. Software can name only a few dozen of them, so compilers (which turn your code into instructions) work hard at deciding what to keep there.
+    story:`A core computes on values in its <strong>registers</strong>. Software can name only a few dozen of them, so compilers work hard at deciding what to keep there.
     <p>Between registers and RAM sit the <strong>caches</strong>. L1 is tiny, tens of KiB, and answers in a few ticks. L2 is larger and slower. L3 is usually shared between cores and measured in megabytes. Finding data there is a <strong>cache hit</strong>; going on to RAM is a <strong>miss</strong>.</p>
-    <p>With several cores, the same data can be cached in several places, so hardware keeps the copies consistent: when one core writes a line, the other copies are marked out of date. Two threads (independent streams of work) updating <em>different</em> variables that share a line can therefore slow each other badly. This is <strong>false sharing</strong>.</p>`
+    <p>With several cores, the same data can be cached in several places, so hardware keeps the copies consistent: when one core writes a line, the other copies are marked out of date. Two threads updating <em>different</em> variables that share a line can therefore slow each other badly. This is <strong>false sharing</strong>.</p>`
   },
   {
     topic:'How far apart?',
-    story:`These are numbers worth carrying in your head. Stretch a cache hit to one second, and RAM is a couple of minutes away, an SSD about a day and a spinning disk several months.
+    story:`These are numbers worth carrying in your head. Stretch a hit in the fastest cache to one second, and RAM is a couple of minutes away, an SSD about a day and a spinning disk several months.
     <p>A hard drive is slow for a mechanical reason: an arm must move and the platter (the disc itself) must rotate to the right spot. Reading <strong>sequentially</strong> avoids most of that, and can be hundreds of times faster than jumping around.</p>
     <p>SSDs have no moving parts, but sequential access still helps, and they can’t overwrite data in place: flash is erased in large blocks. Much of database design is a response to facts like these.</p>`,
-    label:'Typical read times: cache about 1 nanosecond, RAM 100 nanoseconds, SSD 100 microseconds, hard drive 10 milliseconds',
+    label:'Typical read times: L1 cache about 1 nanosecond, RAM 100 nanoseconds, SSD 100 microseconds, hard drive 10 milliseconds',
     figure:distances
   },
   {

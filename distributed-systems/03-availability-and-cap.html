@@ -21,7 +21,7 @@
     <div id="story" tabindex="-1"></div>
     <button class="primary" id="play" aria-controls="scene">Play animation</button>
   </section>
-  <aside aria-label="Mia’s balance">
+  <aside aria-label="Diagram">
     <div id="scene"></div>
   </aside>
 </main>
@@ -29,7 +29,7 @@
   <button id="back">Back</button>
   <a class="previous-chapter" id="previous-chapter" href="02-durability.html#last-slide" hidden>Previous chapter</a>
   <button class="primary" id="next">Next</button>
-  <a class="primary" id="next-chapter" href="../index.html" hidden>All courses</a>
+  <a class="primary" id="next-chapter" href="04-partitioning.html" hidden>Next chapter</a>
   <div class="slide-position">
     <div class="tag" id="progress"></div>
     <nav aria-label="Slides"></nav>
@@ -37,8 +37,17 @@
 </footer>
 <noscript><p>Enable JavaScript to view the interactive slides.</p></noscript>
 <script src="../shared/slides.js"></script>
+<script src="../shared/figures.js"></script>
 <script>
 startChapter([
+  {
+    topic:'Staying open',
+    story:`Last chapter’s safety came at a price: if the primary can’t reach the replica, nobody can buy coins.
+    <p>Can we keep two copies of every purchase and still keep selling when something is cut off? This chapter adds a third database, and then asks what to do when computers can’t talk to each other.</p>
+    <p>Along the way we’ll meet majorities, the CAP theorem and what happens when a purchase needs more than one change.</p>`,
+    label:'The four chapters of this course. You are on chapter 3, Availability and CAP',
+    figure:()=>courseMap('distributed',3)
+  },
   {
     topic:'A third database',
     story:`We could stop waiting for the replica, but then one disk failure could again erase a confirmed purchase.
@@ -64,7 +73,7 @@ startChapter([
     topic:'Quorums',
     story:`The group needed to confirm a write is a <strong>quorum</strong>, here the primary and one replica. This time B disconnects. Mia buys 20 coins; the primary and A save <strong>140 coins</strong>, and we confirm without B.
     <p>Counting copies isn’t enough, though. If the primary dies, a majority must agree on a successor, and it must not be missing confirmed writes.</p>
-    <p>Each leader also gets a <strong>term number</strong> that only grows, so a revived old primary is recognized as stale and ignored. Getting these rules right is what consensus algorithms, rules for reaching agreement, such as <strong>Raft</strong> and Paxos, are for.</p>`,
+    <p>Each leader also gets a <strong>term number</strong> that only grows, so a revived old primary is recognized as stale and ignored. Getting these rules right is what consensus algorithms such as <strong>Raft</strong> and Paxos are for.</p>`,
     operation:'Write', status:'2 of 3 saved', before:120, after:140,
     diagram:balance=>cluster(balance,{split:true})
   },
@@ -72,7 +81,7 @@ startChapter([
     topic:'CAP theorem',
     story:`B missed that write and still says 120. Now the game can reach only B, and Mia asks for her balance. We could answer with stale data, or wait until the primary is reachable. We wait, choosing <strong>consistency</strong> over <strong>availability</strong>.
     <p>That is the <strong>CAP theorem</strong>: during a network partition, a system can’t guarantee both. It’s often summed up as “pick two of three”, but partitions aren’t optional. The real choice is what to do when one happens.</p>
-    <p>Even without a partition there’s a trade-off, between latency (response time) and consistency. The <strong>PACELC</strong> formulation adds that half.</p>`,
+    <p>Even without a partition there’s a trade-off, between latency and consistency. The <strong>PACELC</strong> formulation adds that half.</p>`,
     operation:'Read', status:'Read blocked', detail:'No route to primary',
     diagram:()=>cluster(140,{balanceB:120,split:true,send:false})
   },

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input and output · Computer hardware</title>
+<link rel="stylesheet" href="../shared/slides.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script src="../shared/page-transitions.js"></script>
+<header>
+  <h1><a class="course-brand" href="index.html">
+    <svg class="icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="6" y="6" width="20" height="15" rx="3"/><path class="line" d="M3 26h26"/>
+    </svg>
+    Computer hardware
+  </a></h1>
+  <h2 class="chapter-title">4 · Input and output</h2>
+  <a class="chapter-index-link" href="index.html#chapters">All chapters</a>
+</header>
+<main class="chapter-deck" hidden>
+  <section id="lesson">
+    <div id="story" tabindex="-1"></div>
+    <button class="primary" id="play" aria-controls="scene">Play animation</button>
+  </section>
+  <aside aria-label="Diagram">
+    <div id="scene"></div>
+  </aside>
+</main>
+<footer hidden>
+  <button id="back">Back</button>
+  <a class="previous-chapter" id="previous-chapter" href="03-inside-the-cpu.html#last-slide" hidden>Previous chapter</a>
+  <button class="primary" id="next">Next</button>
+  <a class="primary" id="next-chapter" href="../processes-and-threads/index.html" hidden>Next course</a>
+  <div class="slide-position">
+    <div class="tag" id="progress"></div>
+    <nav aria-label="Slides"></nav>
+  </div>
+</footer>
+<noscript><p>Enable JavaScript to view the interactive slides.</p></noscript>
+<script src="../shared/slides.js"></script>
+<script src="../shared/figures.js"></script>
+<script>
+const segment = (x,y,width,content,color) =>
+  box(x,y,width-4,52,color,tint(color)) + text(x+width/2-2,y+31,content,'cell');
+
+function controller() {
+  return card(20,140,130,90,'Core','runs code','var(--blue)') +
+    box(200,56,170,254,'var(--write)') + text(285,86,'Controller') +
+    ['command','status','data'].map((name,i)=>
+      box(218,108+i*62,134,46) + text(285,136+i*62,name,'cell')).join('') +
+    card(420,140,104,90,'Device','hardware','var(--up)') +
+    pointer([[150,185],[199,185]]) + pointer([[370,185],[419,185]]) +
+    text(285,346,'device registers','cell','var(--muted)');
+}
+
+function pollingOrInterrupt() {
+  return text(270,54,'Polling: keep asking','flow') +
+    [0,1,2,3,4].map(i=>reveal(i,segment(30+i*76,74,76,'ready?','var(--down)'))).join('') +
+    reveal(5,segment(410,74,100,'use it','var(--up)')) +
+    text(270,204,'Interrupt: be told','flow') +
+    reveal(0,segment(30,224,76,'start','var(--write)')) +
+    reveal(1,segment(106,224,304,'other work','var(--blue)')) +
+    reveal(5,segment(410,224,100,'use it','var(--up)')) +
+    reveal(4,pointer([[408,332],[408,278]],'var(--write)') + text(408,354,'device signals','cell','var(--muted)'));
+}
+
+function dma() {
+  return card(190,14,150,80,'Core','gives orders','var(--blue)') +
+    card(30,240,180,90,'RAM','receives data','var(--read)') +
+    card(330,240,180,90,'Controller','does the copying','var(--write)') +
+    reveal(0,pointer([[300,94],[300,170],[390,170],[390,239]],'var(--blue)') + text(346,158,'1 · order','flow')) +
+    reveal(1,pointer([[329,285],[211,285]],'var(--write)') + text(270,270,'2 · data','flow')) +
+    reveal(2,pointer([[450,239],[450,54],[341,54]],'var(--up)') + text(440,36,'3 · done','flow','var(--up)'));
+}
+
+function drivers() {
+  return [
+    ['Program','“read this file”','var(--blue)'],
+    ['Operating system','checks and organizes','var(--blue)'],
+    ['Device driver','knows this device','var(--write)'],
+    ['Controller and device','do the work','var(--up)']
+  ].map(([title,detail,color],i)=>{
+    const y = 16+i*90;
+    return (i ? pointer([[270,y-22],[270,y-1]]) : '') + card(80,y,380,66,title,detail,color);
+  }).join('');
+}
+
+function links() {
+  return text(150,34,'Link','cell','var(--muted)') + text(400,34,'Rough peak speed','cell','var(--muted)') +
+    [
+      ['USB 2.0','60 MB/s'],
+      ['1 Gbit/s network','125 MB/s'],
+      ['SATA SSD','550 MB/s'],
+      ['PCIe 4.0 ×4 SSD','7 GB/s'],
+      ['PCIe 5.0 ×16 slot','60 GB/s']
+    ].map(([name,speed],i)=>{
+      const y = 54+i*62;
+      return box(20,y,500,52) + text(150,y+32,name,'flow') + text(400,y+32,speed,'flow','var(--up)');
+    }).join('');
+}
+
+function inFlight() {
+  const request = (x,y,width,height,n) =>
+    box(x,y,width,height,'var(--read)',tint('var(--read)')) + text(x+width/2,y+height/2+5,`request ${n}`,'cell');
+  return text(270,34,'One at a time','flow') +
+    [0,1,2].map(i=>reveal(i*2,request(30+i*162,48,156,34,i+1))).join('') +
+    text(270,126,'Several in flight','flow') +
+    [0,1,2,3,4,5].map(i=>reveal(i,request(30+i*62,142+i*29,156,25,i+1))).join('') +
+    pointer([[30,332],[510,332]]) + text(490,356,'time','cell','var(--muted)');
+}
+
+function graphics() {
+  const core = (x,y,size,color) => box(x,y,size,size,color,tint(color));
+  return box(20,40,230,250,'var(--blue)','none') + text(135,70,'CPU') +
+    [0,1,2,3].map(i=>core(40+(i%2)*100,86+Math.floor(i/2)*100,90,'var(--blue)')).join('') +
+    box(290,40,230,250,'var(--up)','none') + text(405,70,'GPU') +
+    Array.from({length:64},(_,i)=>core(307+(i%8)*25,86+Math.floor(i/8)*25,20,'var(--up)')).join('') +
+    text(135,324,'few, powerful','cell','var(--muted)') + text(405,324,'many, simple','cell','var(--muted)');
+}
+
+startChapter([
+  {
+    topic:'The outside world',
+    story:`So far, data has stayed inside the computer. But your programs read files, send requests over networks and draw on screens, and all of that crosses into the outside world.
+    <p>Devices are a different kind of thing from cores and RAM. Many are slow, they act whenever they like, and there are thousands of kinds.</p>
+    <p>This chapter shows how a computer copes: how a core talks to a device, how data moves without the core carrying it, and why “how fast is it?” has two different answers.</p>`,
+    label:'The four chapters of this course. You are on chapter 4, Input and output',
+    figure:()=>courseMap('hardware',4)
+  },
+  {
+    topic:'Talking to devices',
+    story:`Each device comes with a <strong>controller</strong>, a chip, often a small computer in itself, that runs the hardware. To the core, the controller shows up as a few <strong>device registers</strong>: one to give commands, one to report status, one to pass data.
+    <p>Usually these sit at special memory addresses, so the core talks to them with ordinary load and store instructions. This is <strong>memory-mapped I/O</strong>.</p>
+    <p>So at the lowest level a keyboard, a drive and a network card look alike: write a request to certain addresses, then read the answer from others.</p>`,
+    label:'A core reads and writes a controller’s command, status and data registers, and the controller runs the device',
+    figure:controller
+  },
+  {
+    topic:'Polling and interrupts',
+    story:`Devices take their time. How does the core know when one is ready? It could keep reading the status register: <strong>polling</strong>. That’s simple, but a core waiting for a keypress would spend billions of ticks asking the same question.
+    <p>Instead, the device can send an <strong>interrupt</strong>. The core pauses what it was doing, runs a short <strong>interrupt handler</strong> in the operating system, and then carries on.</p>
+    <p>Interrupts aren’t free, though. When data arrives almost constantly, as on a very busy network card, checking is often cheaper than being told, so fast systems sometimes poll after all.</p>`,
+    label:'Polling asks again and again until the device is ready. With an interrupt, the core does other work until the device signals',
+    figure:pollingOrInterrupt
+  },
+  {
+    topic:'Direct memory access',
+    story:`Even when a device is ready, someone has to move the data. If the core did it, reading a large file would keep it busy shuffling bytes.
+    <p>With <strong>direct memory access</strong> (DMA), the core only gives the order: what to read, how much, and where in RAM to put it. The controller copies the data itself and sends an interrupt when it’s finished.</p>
+    <p>The core is free in the meantime, although the copy still uses some of the memory’s bandwidth.</p>`,
+    label:'The core orders a copy, the controller writes the data into RAM, then interrupts the core',
+    figure:dma
+  },
+  {
+    topic:'Drivers',
+    story:`There are countless devices, each with its own registers and quirks, and your program shouldn’t have to care. The operating system uses a <strong>device driver</strong> for each kind, code that knows how to operate it, and gives programs one common interface.
+    <p>That’s why a program reads a file the same way from an SSD, a USB stick or a network drive.</p>
+    <p>Programs ask the operating system instead of touching devices themselves, so one buggy app can’t scramble your disk. Drivers usually run with full privileges, though, so a faulty driver can crash the whole machine.</p>`,
+    label:'A program asks the operating system, which uses a device driver to control the device',
+    figure:drivers
+  },
+  {
+    topic:'Links between parts',
+    story:`Parts are joined by links. Inside a PC, fast devices such as graphics cards and SSDs often use <strong>PCI Express</strong> (PCIe), built from <em>lanes</em> whose speeds add up. Things you plug in from outside usually use <strong>USB</strong>.
+    <p>Speeds differ a thousandfold. Watch the units: networks and USB are often quoted in <em>bits</em> per second, storage in <em>bytes</em>. Divide by 8: a 1 Gbit/s network moves at most 125 MB a second.</p>
+    <p>A transfer can only go as fast as the slowest link along its path.</p>`,
+    label:'Rough peak speeds, from USB 2.0 at 60 megabytes a second to a PCIe 5.0 slot at 60 gigabytes a second',
+    figure:links
+  },
+  {
+    topic:'Latency and throughput',
+    story:`<strong>Latency</strong> is how long one request takes. <strong>Throughput</strong> is how much gets done per second. They aren’t the same: a truck full of drives has enormous throughput and terrible latency.
+    <p>Many devices can work on several requests at once. Sending one at a time leaves them partly idle. Keeping several <em>in flight</em> raises throughput, though each request still takes about as long.</p>
+    <p>The other trick is <strong>batching</strong>: one large transfer costs much less than many tiny ones, because each request carries a fixed overhead.</p>`,
+    label:'Sending requests one at a time finishes fewer than keeping several in flight together',
+    figure:inFlight
+  },
+  {
+    topic:'Graphics processors',
+    story:`A <strong>graphics processing unit</strong> (GPU) is a second kind of processor. A CPU has a few powerful cores; a GPU has hundreds or thousands of simple ones, built to do the same operation on many pieces of data at once. That suits graphics, and also machine learning.
+    <p>A separate graphics card has its own memory, so data must be copied to it, typically over PCIe. A built-in GPU shares the computer’s RAM instead.</p>
+    <p>The CPU stays in charge: it sends the GPU work and is told when it’s done, much like with other devices.</p>`,
+    label:'A CPU has a few powerful cores, a GPU has many simple ones',
+    figure:graphics
+  }
+]);
+</script>
+</html>

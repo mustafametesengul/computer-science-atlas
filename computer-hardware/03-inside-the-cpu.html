@@ -29,7 +29,7 @@
   <button id="back">Back</button>
   <a class="previous-chapter" id="previous-chapter" href="02-memory-and-storage.html#last-slide" hidden>Previous chapter</a>
   <button class="primary" id="next">Next</button>
-  <a class="primary" id="next-chapter" href="../processes-and-threads/index.html" hidden>Next course</a>
+  <a class="primary" id="next-chapter" href="04-input-and-output.html" hidden>Next chapter</a>
   <div class="slide-position">
     <div class="tag" id="progress"></div>
     <nav aria-label="Slides"></nav>
@@ -78,6 +78,14 @@ function logicalCores() {
 
 startChapter([
   {
+    topic:'Inside a core',
+    story:`We’ve seen that a core does the computing, and that it can spend much of its time waiting for data. Now let’s look inside it.
+    <p>You think in loops, conditions and function calls. A core sees only a long stream of very small instructions, and gets through billions of them a second.</p>
+    <p>We’ll see what those steps are, how a core gets through them so quickly, why chips stopped simply getting faster, and why a computer can report more cores than it physically has.</p>`,
+    label:'The four chapters of this course. You are on chapter 3, Processor cores',
+    figure:()=>courseMap('hardware',3)
+  },
+  {
     topic:'Instructions',
     story:`A running program is a long list of <strong>instructions</strong>, each doing something very small. Adding 20 to a number in memory takes three steps: load it into a register, add, and store it back.
     <p>x86-64 can write this as a single instruction that works on memory, while ARM needs a separate load and store. Either way, the core still has to do all three.</p>
@@ -89,7 +97,7 @@ startChapter([
     topic:'Fetch, decode, execute',
     story:`In principle a core repeats one cycle: <strong>fetch</strong> the instruction whose address is in a register called the <strong>program counter</strong>, <strong>decode</strong> it, <strong>execute</strong> it. Jumps and function calls work simply by changing that counter.
     <p>Real cores overlap these stages like an assembly line, called <strong>pipelining</strong>, and run instructions out of order when they don’t depend on each other.</p>
-    <p>The catch is branches, points where the code can go one of two ways. At an <em>if</em>, the core doesn’t yet know which way to go, so it guesses and carries on. A wrong guess throws that work away, costing perhaps 15–20 ticks. Predictors are usually right, but this is why the same loop can run several times faster over sorted data than shuffled data.</p>`,
+    <p>The catch is branches. At an <em>if</em>, the core doesn’t yet know which way to go, so it guesses and carries on. A wrong guess throws that work away, costing perhaps 15–20 ticks. Predictors are usually right, but this is why the same loop can run several times faster over sorted data than shuffled data.</p>`,
     label:'A core fetches, decodes and executes an instruction, then repeats',
     figure:cycle
   },

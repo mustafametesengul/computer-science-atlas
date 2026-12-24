@@ -99,6 +99,14 @@ function cores() {
 
 startChapter([
   {
+    topic:'Many programs, few cores',
+    story:`Write <em>while True: pass</em> and run it. It keeps a core busy forever, yet your mouse still moves and your music keeps playing, alongside hundreds of other processes.
+    <p>Think of one cook making several dishes: stirring one while another simmers, then chopping for a third. Nobody waits for one dish to be served before starting the next.</p>
+    <p>This chapter shows how the operating system does the same with processes: switching between them, interrupting them, and putting waiting time to use.</p>`,
+    label:'The three chapters of this course. You are on chapter 2, Sharing the CPU',
+    figure:()=>courseMap('processes',2)
+  },
+  {
     topic:'Taking turns',
     story:`A typical computer has hundreds of processes and a handful of cores. Most processes are asleep, waiting for input or a timer, so the cores are shared only among those with work to do.
     <p>The OS gives each a <strong>time slice</strong>, usually a few milliseconds, and switches fast enough that they all seem to run at once.</p>
@@ -118,7 +126,7 @@ startChapter([
     topic:'Who decides when?',
     story:`A program stuck in an endless loop never offers to give up its core. So before running it, the kernel sets a hardware <strong>timer</strong>. When the timer fires, the CPU is interrupted, control jumps into the kernel and the <strong>scheduler</strong> may pick someone else. This is <strong>preemption</strong>.
     <p>The program can’t refuse and doesn’t notice. That is great for the system’s health, but it means your code can be paused between any two instructions.</p>
-    <p>The alternative, <strong>cooperative</strong> multitasking, relies on tasks to yield by themselves. Windows 3.x and classic Mac OS worked this way, and one hung program could freeze everything. The idea lives on in async code: a function that never pauses to wait (<em>await</em>) stalls its whole event loop.</p>`
+    <p>The alternative, <strong>cooperative</strong> multitasking, relies on tasks to yield by themselves. Windows 3.x and classic Mac OS worked this way, and one hung program could freeze everything. The idea lives on in async code: an async function that never <em>awaits</em> stalls its whole event loop.</p>`
   },
   {
     topic:'Running, ready or waiting',
@@ -132,7 +140,7 @@ startChapter([
     topic:'Waiting is a chance',
     story:`In the time of one SSD read, a core could run hundreds of thousands of instructions. So the kernel marks the reader as waiting and runs something else. When the data arrives, the device interrupts, and the reader becomes ready again.
     <p>From the program’s point of view, an ordinary read simply returned later.</p>
-    <p>Overlapping waits like this is how one core can serve many slow clients. It’s the idea behind both multithreading and async I/O. They differ mainly in who remembers what each task was doing: the kernel, with a stack per thread, or your program’s runtime (your language’s supporting code).</p>`,
+    <p>Overlapping waits like this is how one core can serve many slow clients. It’s the idea behind both multithreading and async I/O. They differ mainly in who remembers what each task was doing: the kernel, with a stack per thread, or your language’s runtime.</p>`,
     label:'While process A waits for the disk, process B uses the core',
     figure:waiting
   },
@@ -140,7 +148,7 @@ startChapter([
     topic:'Concurrency and parallelism',
     story:`<strong>Concurrency</strong> is making progress on several tasks during the same period; a single core does it by taking turns. <strong>Parallelism</strong> is running them at the same instant, which needs several cores or machines.
     <p>The difference matters in practice. Concurrency helps when work is mostly waiting. Parallelism helps when it is mostly computing, and only for the parts that can be split.</p>
-    <p>Some runtimes separate the two sharply. JavaScript runs your code on one thread per event loop, and CPython, the standard Python interpreter, has long let only one thread at a time run Python code, so CPU-heavy Python often uses several processes.</p>`,
+    <p>Some runtimes separate the two sharply. JavaScript runs your code on one thread per event loop. CPython, the standard Python interpreter, normally lets only one thread at a time run Python code, so CPU-heavy Python often uses several processes. Newer versions offer an optional build without that limit.</p>`,
     label:'One core alternates between two processes, while two cores run both at the same time',
     figure:cores
   }

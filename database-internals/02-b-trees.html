@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B-Trees and indexes · Database internals</title>
+<link rel="stylesheet" href="../shared/slides.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script src="../shared/page-transitions.js"></script>
+<header>
+  <h1><a class="course-brand" href="index.html">
+    <svg class="icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M5 7v18a11 4 0 0 0 22 0V7"/><ellipse cx="16" cy="7" rx="11" ry="4"/><path class="line" d="M5 16a11 4 0 0 0 22 0"/>
+    </svg>
+    Database internals
+  </a></h1>
+  <h2 class="chapter-title">2 · B-Trees and indexes</h2>
+  <a class="chapter-index-link" href="index.html#chapters">All chapters</a>
+</header>
+<main class="chapter-deck" hidden>
+  <section id="lesson">
+    <div id="story" tabindex="-1"></div>
+    <button class="primary" id="play" aria-controls="scene">Play animation</button>
+  </section>
+  <aside aria-label="Diagram">
+    <div id="scene"></div>
+  </aside>
+</main>
+<footer hidden>
+  <button id="back">Back</button>
+  <a class="previous-chapter" id="previous-chapter" href="01-overview.html#last-slide" hidden>Previous chapter</a>
+  <button class="primary" id="next">Next</button>
+  <a class="primary" id="next-chapter" href="03-transactions-and-recovery.html" hidden>Next chapter</a>
+  <div class="slide-position">
+    <div class="tag" id="progress"></div>
+    <nav aria-label="Slides"></nav>
+  </div>
+</footer>
+<noscript><p>Enable JavaScript to view the interactive slides.</p></noscript>
+<script src="../shared/slides.js"></script>
+<script src="../shared/figures.js"></script>
+<script>
+const cell = (x,y,width,height,content,color='var(--line)',fill='#171f30') =>
+  box(x,y,width,height,color,fill) + text(x+width/2,y+height/2+5,content,'cell');
+const node = (center,y,keys,color='var(--line)') => {
+  const left = center-keys.length*18;
+  return keys.map((key,i)=>cell(left+i*36,y,36,42,key,color)).join('');
+};
+const edge = (x1,y1,x2,y2,color='var(--line)') =>
+  `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${color}" stroke-width="2"/>`;
+
+function scanVsIndex() {
+  const names = ['Noor','Ivan','Ada','Leo','Mia','Sam','Zoe','Kai'];
+  const column = x => names.map((name,i)=>cell(x,62+i*34,180,30,name)).join('');
+  const found = (x,i,color) => cell(x,62+i*34,180,30,names[i],color,tint(color));
+  return text(120,34,'No index','flow') + column(30) +
+    names.map((_,i)=>reveal(i,found(30,i,'var(--down)'))).join('') +
+    text(420,34,'With an index','flow') + column(330) +
+    reveal(2,found(330,4,'var(--up)')) +
+    reveal(2,pointer([[244,214],[329,214]],'var(--up)') + text(272,190,'Mia?','cell','var(--up)')) +
+    text(270,356,'looking for Mia','cell','var(--muted)');
+}
+
+function shapes() {
+  const dot = (x,y) => `<circle cx="${x}" cy="${y}" r="9" fill="#171f30" stroke="var(--write)" stroke-width="2"/>`;
+  const levels = [0,1,2,3].map(level=>
+    Array.from({length:2**level},(_,i)=>[30+(i+0.5)*230/2**level,80+level*62]));
+  const binary = levels.map((points,level)=>points.map(([x,y],i)=>{
+    const parent = level && levels[level-1][Math.floor(i/2)];
+    return parent ? edge(parent[0],parent[1],x,y) : '';
+  }).join('')).join('') + levels.flat().map(([x,y])=>dot(x,y)).join('');
+  const children = [0,1,2,3,4].map(i=>298+i*52);
+  return text(145,34,'Binary tree','flow') + binary + text(145,320,'deep: many reads','cell','var(--muted)') +
+    text(402,34,'B-Tree','flow') +
+    children.map((x,i)=>edge(342+i*30,130,x,226,'var(--up)')).join('') +
+    box(312,88,180,42,'var(--up)') + text(402,114,'many keys','cell') +
+    children.map(x=>box(x-23,226,46,42,'var(--up)') + text(x,252,'…','cell')).join('') +
+    text(402,320,'shallow: few reads','cell','var(--muted)');
+}
+
+const leaves = [[5,12],[20,28],[35,42],[50,61],[70,78],[85,93]];
+const leafCenter = i => 60+i*84;
+
+function tree(highlight=[]) {
+  const internal = [[144,['20','35']],[396,['70','85']]];
+  const lit = id => highlight.indexOf(id);
+  const wrap = (id,content,litContent) => content + (lit(id)<0 ? '' : reveal(lit(id),litContent));
+  return internal.map(([center])=>edge(270,72,center,150)).join('') +
+    leaves.map((_,i)=>edge(i<3 ? 144 : 396,192,leafCenter(i),270)).join('') +
+    wrap('root',node(270,30,['50']),node(270,30,['50'],'var(--read)')) +
+    internal.map(([center,keys],i)=>
+      wrap(`internal${i}`,node(center,150,keys),node(center,150,keys,'var(--read)'))).join('') +
+    leaves.map((keys,i)=>
+      wrap(`leaf${i}`,node(leafCenter(i),270,keys),node(leafCenter(i),270,keys,'var(--up)'))).join('');
+}
+
+function structure() {
+  return tree() + text(380,56,'root','cell','var(--muted)') +
+    text(270,176,'internal','cell','var(--muted)') + text(270,346,'leaf nodes','cell','var(--muted)');
+}
+
+function lookup() {
+  return tree(['root','internal1','leaf3']) + text(270,352,'find 61','flow','var(--read)');
+}
+
+function range() {
+  const inRange = keys => keys.filter(key=>key>=28 && key<=70);
+  let order = 0;
+  return text(270,60,'Leaf nodes, linked in order','flow') +
+    leaves.map((keys,i)=>node(leafCenter(i),150,keys) +
+      (i<5 ? pointer([[leafCenter(i)+36,171],[leafCenter(i)+48,171]]) : '')).join('') +
+    leaves.map((keys,i)=>inRange(keys).map(key=>
+      reveal(order++,cell(leafCenter(i)-36+keys.indexOf(key)*36,150,36,42,key,'var(--up)',tint('var(--up)')))).join('')).join('') +
+    text(270,260,'BETWEEN 28 AND 70','flow','var(--up)') +
+    text(270,292,'find 28, then walk right','cell','var(--muted)');
+}
+
+function split() {
+  return text(270,30,'Before: the leaf is full','flow') + node(270,48,['50']) +
+    edge(270,90,270,120) + node(270,120,['10','20','30','40']) +
+    text(430,146,'+ 25','flow','var(--write)') +
+    reveal(0,text(270,212,'After: split in two','flow') +
+      edge(245,272,170,300) + edge(295,272,370,300) +
+      node(270,230,['25','50'],'var(--write)') +
+      node(170,300,['10','20'],'var(--up)') + node(370,300,['25','30','40'],'var(--up)'));
+}
+
+function indexCost() {
+  return card(30,142,180,90,'New row','one insert','var(--write)') +
+    ['Data file','Index on email','Index on name','Index on coins'].map((name,i)=>{
+      const y = 24+i*88;
+      return reveal(i,pointer([[210,187],[270,187],[270,y+31],[319,y+31]],'var(--write)')) +
+        cell(320,y,200,62,name,'var(--blue)');
+    }).join('');
+}
+
+startChapter([
+  {
+    topic:'Finding one row',
+    story:`Picture a table of 100 million players, and someone logs in with their email address. The database must find that one row, ideally within a few milliseconds.
+    <p>Reading every row would take seconds, for every single login. The answer is an <strong>index</strong>, and the most common kind is the <strong>B-Tree</strong>.</p>
+    <p>This chapter shows what an index is, why B-Trees are shaped the way they are, how lookups and inserts work, and what indexes cost.</p>`,
+    label:'The four chapters of this course. You are on chapter 2, B-Trees and indexes',
+    figure:()=>courseMap('database',2)
+  },
+  {
+    topic:'With and without an index',
+    story:`Without help, the database does a <strong>full table scan</strong>: it reads every page and checks every row. For a few thousand rows that’s fine. For millions, it usually isn’t.
+    <p>An index is an extra structure, kept sorted by some column, that says where each row is. Like the index at the back of a book, you look up a word and jump straight to the page.</p>
+    <p>In SQL you create one with, for example, <em>CREATE INDEX players_email ON players (email)</em>. Your queries don’t change; the database decides when to use it.</p>`,
+    label:'Without an index every row is checked to find Mia. With an index the database jumps straight to her row',
+    figure:scanVsIndex
+  },
+  {
+    topic:'Why a tree of pages',
+    story:`In memory, a <strong>binary search tree</strong> works well: each step halves what’s left, and 100 million keys need about 27 steps.
+    <p>On disk, each step could be a separate page read somewhere else: 27 random reads in a row. Worse, each read fetches a whole page, and a node holding one key wastes most of it.</p>
+    <p>So a B-Tree fills each page with <strong>hundreds of keys</strong>. Each step then narrows the search hundreds of times instead of twice, and the tree stays very shallow.</p>`,
+    label:'A binary tree is deep with one key per node. A B-Tree node holds many keys, so the tree is shallow',
+    figure:shapes
+  },
+  {
+    topic:'Inside a B-Tree',
+    story:`Every node is a page of sorted keys. The <strong>root</strong> is at the top, <strong>internal nodes</strong> act as signposts, and <strong>leaf nodes</strong> at the bottom hold the entries: each key with its row, or a pointer to it. This common variant is called a <strong>B+ Tree</strong>.
+    <p>The number of children per node is the <strong>fanout</strong>. With a fanout of 500, three levels can reach over 100 million keys, and four levels tens of billions.</p>
+    <p>The top levels are usually cached in RAM, so a lookup often needs only one or two disk reads.</p>`,
+    label:'A B-Tree with a root holding 50, two internal nodes and six leaf nodes holding sorted keys',
+    figure:structure
+  },
+  {
+    topic:'Looking up a key',
+    story:`To find 61, start at the root. 61 is at least 50, so follow the right branch. In the next node, 61 is below 70, so take the first child. That leaf holds 61.
+    <p>Inside each page, the database searches the sorted keys with <strong>binary search</strong>.</p>
+    <p>The cost depends on the tree’s height, which grows very slowly: a hundred times more data typically adds at most one level.</p>`,
+    label:'The search for 61 goes from the root to the right internal node and then to the leaf holding 50 and 61',
+    figure:lookup
+  },
+  {
+    topic:'Ranges and order',
+    story:`Because keys are <strong>sorted</strong>, and leaf nodes are usually linked to their neighbors, ranges are easy. For <em>BETWEEN 28 AND 70</em>, find 28, then walk right until past 70.
+    <p>The same order helps with <em>ORDER BY</em>, and can help find names starting with “Mi”.</p>
+    <p>An index on several columns is sorted by the first, then by the second. One on <em>(last_name, first_name)</em> is great when you know the last name, but much less useful with only a first name.</p>`,
+    label:'Starting at 28, the database walks the linked leaf nodes until 70',
+    figure:range
+  },
+  {
+    topic:'Inserting and splitting',
+    story:`A new key goes into the leaf where it belongs. If that page is full, it <strong>splits</strong> into two, and the parent gets a new signpost pointing between them.
+    <p>If the parent is full, it splits too. When the root splits, the tree gains a level. Since it grows from the top, every leaf stays at the same depth: the tree stays <strong>balanced</strong>.</p>
+    <p>Deletes can leave pages half empty. Some databases merge them; others leave them to be filled again.</p>`,
+    label:'Inserting 25 into a full leaf splits it into two leaves, and 25 is added to the parent',
+    figure:split
+  },
+  {
+    topic:'What indexes cost',
+    story:`Indexes aren’t free. Each insert or delete must update every index, updates to indexed columns too, and each index takes space. Add them for the queries you run, not for every column.
+    <p>Key order matters as well. Random keys, such as random UUIDs, land all over the tree, so more pages must be read and rewritten. Increasing ids mostly append at the right-hand edge.</p>
+    <p>And an index isn’t always used: if a query matches much of the table, scanning can be cheaper. <em>EXPLAIN</em> shows the plan the database chose.</p>`,
+    label:'One inserted row must be written to the data file and to every index',
+    figure:indexCost
+  }
+]);
+</script>
+</html>

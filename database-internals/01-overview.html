@@ -29,7 +29,7 @@
   <button id="back">Back</button>
   <button id="previous-chapter" disabled hidden>Previous chapter</button>
   <button class="primary" id="next">Next</button>
-  <a class="primary" id="next-chapter" href="../distributed-systems/index.html" hidden>Next course</a>
+  <a class="primary" id="next-chapter" href="02-b-trees.html" hidden>Next chapter</a>
   <div class="slide-position">
     <div class="tag" id="progress"></div>
     <nav aria-label="Slides"></nav>
@@ -130,17 +130,25 @@ function garbageCollection() {
 
 startChapter([
   {
+    topic:'Welcome',
+    story:`You’ve probably written <em>SELECT name FROM players WHERE coins > 100</em>, or called a library that did. A <strong>database</strong> answers in milliseconds, even over millions of rows.
+    <p>Why not just save a file? A file works until many people change it at once, the power fails halfway through, or it grows too big to read from start to end for every question. A database is built to handle all three.</p>
+    <p>This course looks inside one. The Computer hardware course covers memory and storage, which shape almost every design here.</p>`,
+    label:'The four chapters of this course. You are starting chapter 1, Introduction and overview',
+    figure:()=>courseMap('database',1)
+  },
+  {
     topic:'Inside a database',
     story:`A <strong>database management system</strong> turns requests into disk and memory operations. Most are built from similar layers, though real products blur the lines.
     <p>The <strong>transport</strong> layer talks to clients and other nodes (database servers). The <strong>query processor</strong> parses a query, checks it and lets an optimizer choose a plan, using statistics about the data. The <strong>execution engine</strong> runs the plan, locally or on other nodes, on top of the <strong>storage engine</strong>.</p>
-    <p>SQL, the usual query language, says what you want, not how to get it. That gap is why the same query can take a millisecond or a minute, and why stale statistics can quietly ruin a good plan.</p>`,
+    <p>SQL says what you want, not how to get it. That gap is why the same query can take a millisecond or a minute, and why stale statistics can quietly ruin a good plan.</p>`,
     label:'A query passes through the transport layer, query processor, execution engine and storage engine',
     figure:layers
   },
   {
     topic:'The storage engine',
-    story:`The <strong>storage engine</strong> does the physical work. <strong>Access methods</strong>, organize data: heap files (unordered), B-Trees (sorted trees) and LSM Trees (sorted files, merged over time). The <strong>buffer manager</strong> keeps pages in RAM, and the <strong>recovery manager</strong> keeps a log to restore the database after a crash.
-    <p>The <strong>transaction manager</strong> keeps the data logically consistent, while the <strong>lock manager</strong> stops concurrent operations from damaging it physically. Together they provide <strong>concurrency control</strong>.</p>
+    story:`The <strong>storage engine</strong> does the physical work. <strong>Access methods</strong> organize data: heap files (unordered), B-Trees (sorted trees) and LSM Trees (sorted files, merged over time). The <strong>buffer manager</strong> keeps pages in RAM, and the <strong>recovery manager</strong> keeps a log to restore the database after a crash.
+    <p>The <strong>transaction manager</strong> keeps the data logically consistent, and the <strong>lock manager</strong> stops concurrent transactions from interfering with each other’s data. Together they provide <strong>concurrency control</strong>.</p>
     <p>Why not leave caching to the operating system? A database wants a say in what stays in memory and, above all, in when a changed page may reach disk, because recovery depends on that order.</p>`,
     label:'The storage engine contains transaction, lock, buffer and recovery managers, and access methods',
     figure:()=>box(20,16,500,342,'var(--blue)','none') + text(270,42,'Storage engine','','var(--blue)') +
@@ -190,23 +198,24 @@ startChapter([
   {
     topic:'Data and index files',
     story:`Databases manage their own files, split into <strong>pages</strong>, to waste little space, find records in few steps and change little per update. <strong>Data files</strong> hold records; <strong>index files</strong>, usually much smaller, say where they are.
-    <p>The diagram shows a <strong>heap file</strong>, where records sit in no particular order, often as written. A hashed file picks a bucket by the key’s hash (a number computed from it). An index-organized table keeps the records inside the index itself.</p>
+    <p>The diagram shows a <strong>heap file</strong>, where records sit in no particular order, often as written. A hashed file picks a bucket by the key’s hash. An index-organized table keeps the records inside the index itself.</p>
     <p>When records follow an index’s key order, it is <strong>clustered</strong>, and range scans become sequential reads. Records can only be sorted one way, so a table has at most one.</p>`,
     label:'The database looks up Mia in an index file, then follows it to her record in page 1 of the data file',
     figure:heapLookup
   },
   {
     topic:'Primary and secondary indexes',
-    story:`The <strong>primary index</strong> usually uses the primary key, which uniquely identifies a row. <strong>Secondary indexes</strong> find records other ways, such as by name.
+    story:`The <strong>primary index</strong> usually uses the primary key. <strong>Secondary indexes</strong> find records other ways, such as by name.
     <p>What should a secondary index store? A direct location makes reads fast, but if a record moves, every index pointing to it must change. Storing the primary key adds a second lookup, but a move only touches the primary index.</p>
-    <p>MySQL’s InnoDB takes the second route. PostgreSQL points to the row’s physical location, so an update, which writes a new row version, may have to touch every index. A hybrid stores both and falls back to the key when the location is stale.</p>`,
+    <p>MySQL’s InnoDB takes the second route, keeping the rows inside the primary index itself. PostgreSQL points to the row’s physical location, so an update, which writes a new row version, may have to add to every index (it can skip this if no indexed column changed and the page has room).</p>
+    <p>A hybrid stores both and falls back to the key when the location is stale.</p>`,
     label:'A secondary index can point directly to data, or go through the primary index',
     figure:secondaryIndex
   },
   {
     topic:'Deleting without erasing',
     story:`Many databases don’t remove data right away. A delete writes a marker, a <strong>tombstone</strong>, and an update can write a newer version that hides the old one. Appending is often cheaper than rewriting in place.
-    <p>The bill comes later. Reads must skip dead versions, and the space stays occupied until <strong>garbage collection</strong> reclaims it, typically by copying the live records elsewhere. LSM Trees call this compaction; PostgreSQL’s version is vacuum.</p>
+    <p>The bill comes later. Reads must skip dead versions, and the space stays occupied until <strong>garbage collection</strong> reclaims it. LSM Trees call this compaction and copy the live records into new files. PostgreSQL’s vacuum instead frees the space of dead rows so it can be reused.</p>
     <p>So a delete can at first use <em>more</em> space. And a tombstone must be kept until every older version it hides is gone, or deleted data may come back from the dead.</p>`,
     label:'Garbage collection keeps the live records for Ada and Mia and drops old and deleted records',
     figure:garbageCollection

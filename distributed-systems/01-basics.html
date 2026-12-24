@@ -21,7 +21,7 @@
     <div id="story" tabindex="-1"></div>
     <button class="primary" id="play" aria-controls="scene">Play animation</button>
   </section>
-  <aside aria-label="Mia’s balance">
+  <aside aria-label="Diagram">
     <div id="scene"></div>
   </aside>
 </main>
@@ -37,22 +37,31 @@
 </footer>
 <noscript><p>Enable JavaScript to view the interactive slides.</p></noscript>
 <script src="../shared/slides.js"></script>
+<script src="../shared/figures.js"></script>
 <script>
 const balanceTable = `
   <text x="322" y="80">Player balances</text>
   <rect x="192" y="100" width="260" height="132" rx="14" fill="#171f30" stroke="var(--line)"/>
   <path d="M192 144H452M192 188H452M322 100V232" stroke="var(--line)"/>
   <text x="257" y="128">Player</text><text x="387" y="128">Coins</text>
-  <text class="flow" x="257" y="172">Mia</text><text class="flow" x="387" y="172">100</text>
+  <text class="flow" x="257" y="172">Mia</text><text class="flow" x="387" y="172">0</text>
   <text class="flow" x="257" y="216">Leo</text><text class="flow" x="387" y="216">40</text>`;
 
 startChapter([
   {
+    topic:'Welcome',
+    story:`Banks, games, messaging apps: services you use every day rarely run on one computer. They run on many, often in different buildings, that cooperate over a network. That is a <strong>distributed system</strong>.
+    <p>Why bother? One machine can break, run out of room or be far from its users. But several machines bring new problems: they can fail one at a time, and they only know about each other through messages that may be slow or lost.</p>
+    <p>We’ll meet these problems one at a time, through one small example: a game that sells coins. You should be able to program; no experience with distributed systems is needed.</p>`,
+    label:'The four chapters of this course. You are starting chapter 1, Saving game coins',
+    figure:()=>courseMap('distributed',1)
+  },
+  {
     topic:'Our example',
     story:`Take an online game where players buy coins. Our job, throughout this course, is to remember each player’s <strong>balance</strong>, and never lose or invent money.
-    <p>We start with the simplest thing that works: one <strong>database</strong>. Looking a balance up is a <strong>read</strong>; changing it is a <strong>write</strong>.</p>
+    <p>We start with the simplest thing that works: one <strong>database</strong>, which the game reads from and writes to.</p>
     <p>With a single machine this is nearly trivial. Each step that follows, adding copies to survive failures and to stay available, brings a trade-off with no free answer. That is where distributed systems get interesting.</p>`,
-    status:'Player balances', detail:'The database stores the player balance table. Mia has 100 coins and Leo has 40',
+    status:'Player balances', detail:'The database stores the player balance table. Mia has 0 coins and Leo has 40',
     diagram:()=>`
       <path d="M163 151H192" stroke="var(--muted)" stroke-width="2"/>
       <g transform="translate(112 151)">${databaseIcon()}</g>

@@ -19,8 +19,8 @@
   <div class="course-hero">
     <div>
       <h2>Database internals</h2>
-      <p>A database stores records and finds them again. This course opens one up: its layers, storage layouts, indexes and the trade-offs between them. It helps if you’ve used SQL.</p>
-      <p>The chapters follow <cite>Database Internals</cite> by Alex Petrov, summarized in our own words with a few additions.</p>
+      <p>A database stores records and finds them again. This course opens one up: its layers, storage layouts, indexes, transactions and recovery, and LSM Trees. It helps if you’ve used SQL.</p>
+      <p>The topics follow <cite>Database Internals</cite> by Alex Petrov, explained in our own words with a few additions.</p>
     </div>
     <svg class="icon" viewBox="0 0 32 32" aria-hidden="true">
       <path d="M5 7v18a11 4 0 0 0 22 0V7"/><ellipse cx="16" cy="7" rx="11" ry="4"/><path class="line" d="M5 16a11 4 0 0 0 22 0"/>
@@ -33,6 +33,27 @@
         <span class="chapter-number"><span class="visually-hidden">Chapter </span>1</span>
         <strong>Introduction and overview</strong>
         <span class="chapter-description">Meet the parts of a database and the big choices behind how it stores data.</span>
+      </a>
+    </li>
+    <li>
+      <a href="02-b-trees.html">
+        <span class="chapter-number"><span class="visually-hidden">Chapter </span>2</span>
+        <strong>B-Trees and indexes</strong>
+        <span class="chapter-description">How does a database find one row among millions?</span>
+      </a>
+    </li>
+    <li>
+      <a href="03-transactions-and-recovery.html">
+        <span class="chapter-number"><span class="visually-hidden">Chapter </span>3</span>
+        <strong>Transactions and recovery</strong>
+        <span class="chapter-description">How does data stay right when something fails halfway?</span>
+      </a>
+    </li>
+    <li>
+      <a href="04-lsm-trees.html">
+        <span class="chapter-number"><span class="visually-hidden">Chapter </span>4</span>
+        <strong>LSM Trees</strong>
+        <span class="chapter-description">How can a database absorb a flood of writes?</span>
       </a>
     </li>
   </ol>

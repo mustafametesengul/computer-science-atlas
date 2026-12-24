@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transactions and recovery · Database internals</title>
+<link rel="stylesheet" href="../shared/slides.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script src="../shared/page-transitions.js"></script>
+<header>
+  <h1><a class="course-brand" href="index.html">
+    <svg class="icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M5 7v18a11 4 0 0 0 22 0V7"/><ellipse cx="16" cy="7" rx="11" ry="4"/><path class="line" d="M5 16a11 4 0 0 0 22 0"/>
+    </svg>
+    Database internals
+  </a></h1>
+  <h2 class="chapter-title">3 · Transactions and recovery</h2>
+  <a class="chapter-index-link" href="index.html#chapters">All chapters</a>
+</header>
+<main class="chapter-deck" hidden>
+  <section id="lesson">
+    <div id="story" tabindex="-1"></div>
+    <button class="primary" id="play" aria-controls="scene">Play animation</button>
+  </section>
+  <aside aria-label="Diagram">
+    <div id="scene"></div>
+  </aside>
+</main>
+<footer hidden>
+  <button id="back">Back</button>
+  <a class="previous-chapter" id="previous-chapter" href="02-b-trees.html#last-slide" hidden>Previous chapter</a>
+  <button class="primary" id="next">Next</button>
+  <a class="primary" id="next-chapter" href="04-lsm-trees.html" hidden>Next chapter</a>
+  <div class="slide-position">
+    <div class="tag" id="progress"></div>
+    <nav aria-label="Slides"></nav>
+  </div>
+</footer>
+<noscript><p>Enable JavaScript to view the interactive slides.</p></noscript>
+<script src="../shared/slides.js"></script>
+<script src="../shared/figures.js"></script>
+<script>
+const row = (x,y,width,content,color='var(--line)',style='cell') =>
+  box(x,y,width,46,color,color==='var(--line)' ? '#171f30' : tint(color)) +
+  text(x+width/2,y+28,content,style);
+
+function transfer() {
+  return text(270,36,'One transaction','flow') +
+    box(70,52,400,252,'var(--blue)','none') +
+    ['BEGIN','Mia: 100 → 80','Leo: 40 → 60','COMMIT'].map((content,i)=>
+      reveal(i,row(100,70+i*56,340,content,i===3 ? 'var(--up)' : 'var(--line)'))).join('') +
+    text(270,340,'all of it happens, or none of it','cell','var(--muted)');
+}
+
+function writeAheadLog() {
+  return card(20,30,220,90,'Page in RAM','Mia: 80','var(--read)') +
+    card(300,30,220,90,'Log on disk','Mia 100 → 80','var(--write)') +
+    card(160,250,220,90,'Data file on disk','Mia: 100 → 80','var(--blue)') +
+    reveal(0,pointer([[240,60],[299,60]],'var(--write)') + text(270,48,'1','cell')) +
+    reveal(1,pointer([[410,120],[410,160]],'var(--up)') + text(410,188,'2 · flush, commit','flow','var(--up)')) +
+    reveal(2,pointer([[130,120],[130,295],[159,295]]) + text(94,200,'3 · later','flow','var(--muted)'));
+}
+
+function recovery() {
+  const entry = (i,content,color) => row(20,46+i*52,300,content,color);
+  const note = (i,content,color) => text(420,74+i*52,content,'flow',color);
+  return text(170,30,'Log on disk','flow') +
+    entry(0,'T1: Mia 100 → 80') + entry(1,'T2: Ada 75 → 0') + entry(2,'T1: Leo 40 → 60') +
+    entry(3,'T1: COMMIT','var(--up)') + entry(4,'crash!','var(--down)') +
+    reveal(0,note(0,'redo','var(--up)') + note(2,'redo','var(--up)')) +
+    reveal(1,note(1,'undo','var(--down)')) +
+    reveal(2,text(270,336,'T1 kept, T2 removed','flow'));
+}
+
+function isolationLevels() {
+  return text(270,30,'weakest at the top','cell','var(--muted)') + [
+    ['Read uncommitted','may see unfinished changes','var(--down)'],
+    ['Read committed','sees only committed data','var(--write)'],
+    ['Repeatable read','rows you read don’t change','var(--blue)'],
+    ['Serializable','as if one at a time','var(--up)']
+  ].map(([level,meaning,color],i)=>card(50,46+i*80,440,68,level,meaning,color)).join('');
+}
+
+function locks() {
+  return card(30,30,200,90,'Transaction 1','updating Mia','var(--blue)') +
+    card(310,30,200,90,'Transaction 2','wants Mia too','var(--write)') +
+    card(170,230,200,90,'Row: Mia','one writer at a time') +
+    reveal(0,pointer([[130,120],[130,275],[169,275]],'var(--up)') + text(64,200,'holds','flow','var(--up)') + text(64,224,'lock','flow','var(--up)')) +
+    reveal(1,pointer([[410,120],[410,275],[371,275]],'var(--down)') + text(476,200,'waits','flow','var(--down)')) +
+    reveal(2,text(270,354,'1 commits, then 2 goes','cell','var(--muted)'));
+}
+
+function versions() {
+  const version = (x,value,time,color) =>
+    card(x,130,180,90,value,time,color);
+  return text(270,42,'Mia’s row keeps versions','flow') +
+    version(60,'100 coins','written at 10','var(--muted)') +
+    version(300,'80 coins','written at 20','var(--up)') +
+    pointer([[240,175],[299,175]]) +
+    reveal(0,pointer([[150,296],[150,221]],'var(--read)') + text(150,320,'reader from 15','flow','var(--read)') + text(150,344,'sees 100','cell','var(--muted)')) +
+    reveal(1,pointer([[390,296],[390,221]],'var(--read)') + text(390,320,'reader from 25','flow','var(--read)') + text(390,344,'sees 80','cell','var(--muted)'));
+}
+
+startChapter([
+  {
+    topic:'When things go halfway',
+    story:`Mia gifts Leo 20 coins. The database must take 20 from Mia and add 20 to Leo. What if the power fails in between? What if another request reads both balances halfway, or changes Mia’s at the same moment?
+    <p>Databases answer with <strong>transactions</strong>: groups of reads and writes that behave as one.</p>
+    <p>This chapter covers what transactions promise, how a log helps changes survive crashes, and how many can run at once without trampling each other.</p>`,
+    label:'The four chapters of this course. You are on chapter 3, Transactions and recovery',
+    figure:()=>courseMap('database',3)
+  },
+  {
+    topic:'Transactions and ACID',
+    story:`You group steps between <em>BEGIN</em> and <em>COMMIT</em>. If something goes wrong, <em>ROLLBACK</em> cancels them all.
+    <p>The promises are summed up as <strong>ACID</strong>. <strong>Atomicity</strong>: all of it happens, or none. <strong>Consistency</strong>: rules, such as no negative balance, still hold. <strong>Isolation</strong>: concurrent transactions don’t get in each other’s way, to a degree you choose. <strong>Durability</strong>: once committed, it survives crashes.</p>
+    <p>Consistency is partly your job: the database can only enforce the rules you tell it about.</p>`,
+    label:'A transaction begins, takes 20 coins from Mia, gives 20 to Leo and commits',
+    figure:transfer
+  },
+  {
+    topic:'Write-ahead logging',
+    story:`Changed pages sit in RAM for a while. Writing each one to its place on every commit would mean many slow writes scattered over the disk.
+    <p>Instead, the database appends a short record of each change to the <strong>write-ahead log</strong> (WAL). To commit, it only has to flush the log to disk, a sequential write that many transactions can share.</p>
+    <p>The rule that gives it its name: a log record must reach disk <em>before</em> the changed page does. So the database can always tell what happened.</p>`,
+    label:'A page changes in RAM, the change is logged and flushed to disk to commit, and the data file is updated later',
+    figure:writeAheadLog
+  },
+  {
+    topic:'Recovering from a crash',
+    story:`After a crash, RAM is gone. The data files may be missing committed changes, or contain changes from transactions that never finished.
+    <p>Recovery reads the log. It <strong>redoes</strong> logged changes that hadn’t reached the data files, then <strong>undoes</strong> those of transactions that never committed. A classic method is <strong>ARIES</strong>. PostgreSQL skips undo: old row versions remain, and unfinished ones are simply ignored.</p>
+    <p><strong>Checkpoints</strong> regularly flush changed pages, so recovery only replays the recent part of the log.</p>`,
+    label:'After a crash the database redoes the committed transaction T1 and undoes the unfinished transaction T2',
+    figure:recovery
+  },
+  {
+    topic:'Isolation levels',
+    story:`Running transactions one at a time would be safe but slow. So databases let them overlap and offer <strong>isolation levels</strong> that trade safety for speed.
+    <p>Weaker levels allow surprises. A <strong>dirty read</strong> sees data that may yet be rolled back. A <strong>non-repeatable read</strong> gets a different value when reading the same row again. <strong>Serializable</strong> promises a result as if transactions ran one after another.</p>
+    <p>Defaults are often weaker than people assume: PostgreSQL uses read committed, MySQL’s InnoDB repeatable read. Details differ between databases, so check yours.</p>`,
+    label:'Isolation levels from weakest to strongest: read uncommitted, read committed, repeatable read and serializable',
+    figure:isolationLevels
+  },
+  {
+    topic:'Locks',
+    story:`One way to isolate is <strong>locking</strong>. A transaction takes a <strong>shared lock</strong> to read a row, which others can share, or an <strong>exclusive lock</strong> to change it, which no one else can.
+    <p>In <strong>two-phase locking</strong> (2PL), a transaction first only takes locks, then only releases them. Usually it keeps them until it commits or rolls back, so others never see half-done work.</p>
+    <p>Transactions waiting on each other can form a cycle, a <strong>deadlock</strong>. The database detects it and aborts one, so be ready to retry.</p>`,
+    label:'Transaction 1 holds a lock on Mia’s row, and transaction 2 waits for it',
+    figure:locks
+  },
+  {
+    topic:'Versions instead of waiting',
+    story:`Many databases use <strong>multiversion concurrency control</strong> (MVCC). A change creates a new version of a row. Each transaction reads a <strong>snapshot</strong>, the data as of one moment, so readers and writers don’t block each other. Two writers of the same row still do.
+    <p>A snapshot isn’t the same as serializable. Two doctors on call may each see the other still on duty and both sign off. This is <strong>write skew</strong>.</p>
+    <p>Old versions must be cleaned up later: the garbage collection from chapter 1.</p>`,
+    label:'Mia’s row has two versions. A reader that started earlier sees 100 coins, a later reader sees 80',
+    figure:versions
+  }
+]);
+</script>
+</html>

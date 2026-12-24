@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Splitting the data · Distributed systems</title>
+<link rel="stylesheet" href="../shared/slides.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script src="../shared/page-transitions.js"></script>
+<header>
+  <h1><a class="course-brand" href="index.html">
+    <svg class="icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="7" r="4"/><circle cx="6" cy="25" r="4"/><circle cx="26" cy="25" r="4"/><path class="line" d="M14.1 10.5 7.9 21.5M17.9 10.5l6.2 11M10 25h12"/>
+    </svg>
+    Distributed systems
+  </a></h1>
+  <h2 class="chapter-title">4 · Splitting the data</h2>
+  <a class="chapter-index-link" href="index.html#chapters">All chapters</a>
+</header>
+<main class="chapter-deck" hidden>
+  <section id="lesson">
+    <div id="story" tabindex="-1"></div>
+    <button class="primary" id="play" aria-controls="scene">Play animation</button>
+  </section>
+  <aside aria-label="Diagram">
+    <div id="scene"></div>
+  </aside>
+</main>
+<footer hidden>
+  <button id="back">Back</button>
+  <a class="previous-chapter" id="previous-chapter" href="03-availability-and-cap.html#last-slide" hidden>Previous chapter</a>
+  <button class="primary" id="next">Next</button>
+  <a class="primary" id="next-chapter" href="../index.html" hidden>All courses</a>
+  <div class="slide-position">
+    <div class="tag" id="progress"></div>
+    <nav aria-label="Slides"></nav>
+  </div>
+</footer>
+<noscript><p>Enable JavaScript to view the interactive slides.</p></noscript>
+<script src="../shared/slides.js"></script>
+<script src="../shared/figures.js"></script>
+<script>
+const server = (x,y,label,detail) =>
+  `<g transform="translate(${x} ${y})">${databaseIcon()}</g>` +
+  text(x,y+74,label,'flow') + text(x,y+98,detail,'cell','var(--muted)');
+const tag = (x,y,width,content,color='var(--line)') =>
+  box(x,y,width,36,color,color==='var(--line)' ? '#171f30' : tint(color)) + text(x+width/2,y+23,content,'cell');
+
+function shards() {
+  return text(270,50,'Each player lives on one shard','flow') +
+    server(90,160,'Shard 1','Ada, Noor') +
+    server(270,160,'Shard 2','Mia, Sam') +
+    server(450,160,'Shard 3','Kai, Leo') +
+    text(270,330,'each shard is also replicated','cell','var(--muted)');
+}
+
+function rangeOrHash() {
+  const column = (x,title,names,color) =>
+    text(x+75,title[0],title[1],'cell','var(--muted)') +
+    names.map((name,i)=>tag(x,title[0]+12+i*40,150,name,color)).join('');
+  return text(270,30,'By range of names','flow') +
+    column(20,[62,'A–H'],['Ada'],'var(--blue)') +
+    column(195,[62,'I–P'],['Kai','Leo','Mia','Noor'],'var(--down)') +
+    column(370,[62,'Q–Z'],['Sam'],'var(--blue)') +
+    reveal(0,text(270,258,'By hash of names','flow') +
+      column(20,[282,'shard 1'],['Ada','Noor'],'var(--up)') +
+      column(195,[282,'shard 2'],['Mia','Sam'],'var(--up)') +
+      column(370,[282,'shard 3'],['Kai','Leo'],'var(--up)'));
+}
+
+function router() {
+  return card(20,30,180,80,'Game server','“Mia’s coins?”','var(--blue)') +
+    card(300,30,220,80,'Router','partition map','var(--write)') +
+    server(90,250,'Shard 1','Ada, Noor') +
+    server(270,250,'Shard 2','Mia, Sam') +
+    server(450,250,'Shard 3','Kai, Leo') +
+    reveal(0,pointer([[200,70],[299,70]],'var(--blue)')) +
+    reveal(1,pointer([[370,110],[370,160],[270,160],[270,201]],'var(--write)') +
+      text(455,140,'Mia → 2','flow','var(--write)'));
+}
+
+function slots() {
+  const colors = ['var(--blue)','var(--up)','var(--write)','var(--read)'];
+  const grid = (y,owners) => owners.map((owner,i)=>
+    tag(16+i*43,y,40,i,colors[owner])).join('');
+  const before = [0,0,0,0,1,1,1,1,2,2,2,2];
+  const after = before.map((owner,i)=>i%4===3 ? 3 : owner);
+  const legend = (y,count) => ['A','B','C','D'].slice(0,count).map((name,i)=>
+    text(270+(i-(count-1)/2)*90,y,`shard ${name}`,'cell',colors[i])).join('');
+  return text(270,40,'12 slots on 3 shards','flow') + grid(60,before) + legend(122,3) +
+    reveal(0,text(270,206,'Add shard D: only 3 slots move','flow') + grid(226,after) + legend(288,4) +
+      [3,7,11].map(i=>pointer([[36+i*43,100+66],[36+i*43,224]],colors[3])).join(''));
+}
+
+function hotSpot() {
+  const bar = (x,name,height,color) =>
+    box(x,300-height,100,height,color,tint(color)) + text(x+50,324,name,'cell');
+  return text(270,40,'Writes per second','flow') +
+    reveal(0,bar(60,'shard 1',50,'var(--blue)')) +
+    reveal(1,bar(220,'shard 2',220,'var(--down)') + text(270,68,'the famous account','cell','var(--down)')) +
+    reveal(2,bar(380,'shard 3',60,'var(--blue)'));
+}
+
+function acrossShards() {
+  return server(110,100,'Shard 1','Mia: 80') + server(430,100,'Shard 3','Leo: 60') +
+    reveal(0,pointer([[175,100],[365,100]],'var(--write)') + text(270,86,'20 coins','flow','var(--write)')) +
+    reveal(1,card(150,240,240,90,'Two machines','no single commit','var(--down)') +
+      pointer([[150,285],[110,285],[110,212]]) + pointer([[390,285],[430,285],[430,212]]));
+}
+
+function journey() {
+  return [
+    ['One database','simple','var(--blue)'],
+    ['Backups','survive disasters','var(--write)'],
+    ['Replicas','survive losing a machine','var(--read)'],
+    ['Majority','keep going despite a failure','var(--up)'],
+    ['Shards','grow beyond one machine','var(--blue)']
+  ].map(([step,gain,color],i)=>{
+    const y = 14+i*72;
+    return reveal(i,box(40,y,460,56,color) + text(140,y+34,step,'flow') + text(365,y+34,gain,'cell','var(--muted)'));
+  }).join('');
+}
+
+startChapter([
+  {
+    topic:'Too big for one',
+    story:`The game is a hit. Millions of players are buying coins, and one machine can no longer keep up with all their balances and purchases.
+    <p>Replicas don’t help here: every copy stores everything and applies every write. They add safety, and can share reads, but not writes.</p>
+    <p>The answer is to split the data. This chapter shows how to decide where each player goes, how to find them, what happens when you add machines, and what becomes harder.</p>`,
+    label:'The four chapters of this course. You are on chapter 4, Splitting the data',
+    figure:()=>courseMap('distributed',4)
+  },
+  {
+    topic:'Shards',
+    story:`We split the players into groups, each on its own database. Each group is a <strong>partition</strong>, often called a <strong>shard</strong>, and each player’s data lives on exactly one.
+    <p>Now three machines each hold about a third of the data and take about a third of the writes. Add machines and capacity grows.</p>
+    <p>Partitioning and replication work together: each shard keeps its own copies, for example three databases with a majority, as in chapter 3.</p>`,
+    label:'Players are split across three shards',
+    figure:shards
+  },
+  {
+    topic:'Range or hash',
+    story:`The <strong>partition key</strong>, here the player, decides where data goes. With <strong>range partitioning</strong>, each shard takes a slice of keys, such as names from A to H. Ranges are easy to scan, but slices can end up uneven.
+    <p>With <strong>hash partitioning</strong>, a hash of the key picks the shard. Keys spread evenly, but a range query must ask every shard.</p>
+    <p>Choose a key that most requests already know, so each one can go to a single shard.</p>`,
+    label:'Splitting by range of names puts four players on one shard. Splitting by hash puts two on each',
+    figure:rangeOrHash
+  },
+  {
+    topic:'Finding the shard',
+    story:`Something must know which shard holds Mia. A <strong>router</strong>, or a smart client library, keeps a <strong>partition map</strong> and sends each request to the right place.
+    <p>That map must be correct and agreed on, so systems often keep it in a small, replicated service that uses a consensus algorithm such as Raft.</p>
+    <p>When a shard’s primary changes, the router must learn it. A database asked for data it no longer owns should refuse, not guess.</p>`,
+    label:'The game server asks the router for Mia’s coins, and the router sends the request to shard 2',
+    figure:router
+  },
+  {
+    topic:'Adding a shard',
+    story:`We need a fourth machine. A tempting rule, <em>hash(player) % shard_count</em>, would move about three quarters of all players when going from 3 shards to 4.
+    <p>Instead, many systems split keys into far more <strong>slots</strong> than there are machines and give each shard a set of slots. Adding a machine moves only some of them. Redis Cluster, for example, has 16,384. <strong>Consistent hashing</strong> solves the same problem.</p>
+    <p>Moving data takes time, and the game must keep running while it happens.</p>`,
+    label:'Twelve slots on three shards. Adding a fourth shard moves only one slot from each of the others',
+    figure:slots
+  },
+  {
+    topic:'Hot spots',
+    story:`Even keys don’t mean even load. If a famous streamer’s account receives thousands of gifts a second, its shard is overwhelmed while the others idle. Hashing can’t split a single key.
+    <p>Remedies depend on the case: cache popular reads, or split one busy counter into several sub-counters on different shards and add them up when reading.</p>
+    <p>Watch the load on each shard, not just the total. An average can look healthy while one machine struggles.</p>`,
+    label:'One shard holding a famous account receives far more writes than the others',
+    figure:hotSpot
+  },
+  {
+    topic:'Across shards',
+    story:`Mia gifts Leo 20 coins, but they live on different shards. One local transaction no longer covers both, so we need <strong>two-phase commit</strong> or a saga, as in chapter 3.
+    <p>A top-100 leaderboard must ask every shard and combine the answers, called <strong>scatter-gather</strong>. It is as slow as the slowest shard.</p>
+    <p>So keep data that changes together on the same shard, and don’t shard at all until one machine really isn’t enough.</p>`,
+    label:'Mia and Leo are on different shards, so moving coins between them cannot use a single commit',
+    figure:acrossShards
+  },
+  {
+    topic:'The whole picture',
+    story:`We started with one database and added a piece each time something went wrong: backups against disasters, replicas against lost machines, a majority to keep going through failures, and shards to grow.
+    <p>Each step bought something and cost something: latency, availability, consistency or simplicity.</p>
+    <p>That’s the habit to keep. When someone proposes a design, ask what can fail, what the system does then, and what you give up to get it.</p>`,
+    label:'One database, backups, replicas, a majority and shards, each adding a new strength',
+    figure:journey
+  }
+]);
+</script>
+</html>

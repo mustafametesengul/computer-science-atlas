@@ -13,3 +13,21 @@ function pointer(points,color='var(--muted)') {
 const card = (x,y,width,height,title,detail,color) =>
   box(x,y,width,height,color) + text(x+width/2,y+height/2-6,title) +
   text(x+width/2,y+height/2+18,detail,'cell','var(--muted)');
+const courseChapters = {
+  hardware:['The three parts','Memory and storage','Processor cores','Input and output'],
+  processes:['Programs and processes','Sharing the CPU','Threads and locks'],
+  database:['Introduction and overview','B-Trees and indexes','Transactions and recovery','LSM Trees'],
+  distributed:['Saving game coins','Durability and replication','Availability and CAP','Splitting the data']
+};
+function courseMap(course,current) {
+  const chapters = courseChapters[course];
+  const top = 40+(334-(chapters.length*68-12))/2;
+  return text(270,top-24,'This course') + chapters.map((title,i)=>{
+    const y = top+i*68;
+    const here = i+1===current;
+    const color = here ? 'var(--blue)' : 'var(--line)';
+    return box(40,y,460,56,color,here ? tint(color) : '#171f30') +
+      text(76,y+36,i+1,'value',here ? 'var(--blue)' : 'var(--muted)') +
+      text(290,y+34,title,'flow',here ? 'var(--ink)' : 'var(--muted)');
+  }).join('');
+}

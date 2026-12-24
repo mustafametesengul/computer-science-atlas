@@ -21,7 +21,7 @@
     <div id="story" tabindex="-1"></div>
     <button class="primary" id="play" aria-controls="scene">Play animation</button>
   </section>
-  <aside aria-label="Mia’s balance">
+  <aside aria-label="Diagram">
     <div id="scene"></div>
   </aside>
 </main>
@@ -37,8 +37,17 @@
 </footer>
 <noscript><p>Enable JavaScript to view the interactive slides.</p></noscript>
 <script src="../shared/slides.js"></script>
+<script src="../shared/figures.js"></script>
 <script>
 startChapter([
+  {
+    topic:'Keeping it safe',
+    story:`In chapter 1 we kept every balance in one database on one disk, and confirmed a purchase only once it was safely written there.
+    <p>That survives a restart. It doesn’t survive losing the disk. So in this chapter we ask: how do we make sure a confirmed purchase is never lost?</p>
+    <p>We’ll try backups first, then keep a second, live copy. Each fix solves one problem and reveals the next.</p>`,
+    label:'The four chapters of this course. You are on chapter 2, Durability and replication',
+    figure:()=>courseMap('distributed',2)
+  },
   {
     topic:'No backup',
     story:`Saving to disk protects us from a restart. <strong>Durability</strong> asks for more: a confirmed change should survive losing the disk too.
@@ -121,7 +130,7 @@ startChapter([
     topic:'The trade-off',
     story:`<strong>More durability:</strong> a confirmed purchase survives if either copy survives.
     <p><strong>Lower write availability:</strong> if each database is independently ready 99% of the time and the link never fails, both are ready <strong>99% × 99% = 98.01%</strong> of the time. That is roughly 7 days a year without writes, instead of under 4.</p>
-    <p><strong>Higher write latency</strong> (slower writes): Mia now waits for a network round trip and the replica’s save too. Within a city that round trip can be about a millisecond; across an ocean it is tens of milliseconds, and the speed of light sets the floor.</p>`,
+    <p><strong>Higher write latency:</strong> Mia now waits for a network round trip and the replica’s save too. Within a city that round trip can be about a millisecond; across an ocean it is tens of milliseconds, and the speed of light sets the floor.</p>`,
     status:'2 of 2 saved', detail:'The primary and replica each hold the confirmed balance of 120 coins',
     diagram:()=>`${pair(120,{send:false})}
       <rect x="113" y="56" width="132" height="28" rx="14" fill="var(--up)" opacity=".15"/>

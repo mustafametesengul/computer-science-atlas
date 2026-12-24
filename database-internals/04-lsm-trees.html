@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LSM Trees · Database internals</title>
+<link rel="stylesheet" href="../shared/slides.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script src="../shared/page-transitions.js"></script>
+<header>
+  <h1><a class="course-brand" href="index.html">
+    <svg class="icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M5 7v18a11 4 0 0 0 22 0V7"/><ellipse cx="16" cy="7" rx="11" ry="4"/><path class="line" d="M5 16a11 4 0 0 0 22 0"/>
+    </svg>
+    Database internals
+  </a></h1>
+  <h2 class="chapter-title">4 · LSM Trees</h2>
+  <a class="chapter-index-link" href="index.html#chapters">All chapters</a>
+</header>
+<main class="chapter-deck" hidden>
+  <section id="lesson">
+    <div id="story" tabindex="-1"></div>
+    <button class="primary" id="play" aria-controls="scene">Play animation</button>
+  </section>
+  <aside aria-label="Diagram">
+    <div id="scene"></div>
+  </aside>
+</main>
+<footer hidden>
+  <button id="back">Back</button>
+  <a class="previous-chapter" id="previous-chapter" href="03-transactions-and-recovery.html#last-slide" hidden>Previous chapter</a>
+  <button class="primary" id="next">Next</button>
+  <a class="primary" id="next-chapter" href="../distributed-systems/index.html" hidden>Next course</a>
+  <div class="slide-position">
+    <div class="tag" id="progress"></div>
+    <nav aria-label="Slides"></nav>
+  </div>
+</footer>
+<noscript><p>Enable JavaScript to view the interactive slides.</p></noscript>
+<script src="../shared/slides.js"></script>
+<script src="../shared/figures.js"></script>
+<script>
+const file = (x,y,width,entries,color='var(--line)') =>
+  box(x,y,width,46,color,color==='var(--line)' ? '#171f30' : tint(color)) +
+  text(x+width/2,y+28,entries,'cell');
+
+function writePath() {
+  return card(150,14,240,70,'Write','Mia = 120','var(--write)') +
+    reveal(0,pointer([[210,84],[210,120],[130,120],[130,159]],'var(--write)')) +
+    reveal(1,pointer([[330,84],[330,120],[410,120],[410,159]],'var(--write)')) +
+    card(20,160,220,90,'Log on disk','appended','var(--blue)') +
+    box(300,160,220,190,'var(--read)') + text(410,188,'Memtable in RAM') +
+    ['Ada = 75','Leo = 40','Mia = 120'].map((entry,i)=>file(320,202+i*48,180,entry)).join('') +
+    text(130,290,'for safety','cell','var(--muted)');
+}
+
+function flush() {
+  return card(150,14,240,70,'Memtable is full','sorted in RAM','var(--read)') +
+    text(270,152,'SSTables on disk, newest first','flow') +
+    reveal(0,pointer([[270,84],[270,126]],'var(--write)') + file(70,166,400,'Ada=75 · Leo=40 · Mia=120','var(--up)')) +
+    file(70,224,400,'Kai=10 · Leo=15') + file(70,282,400,'Ada=50 · Sam=5') +
+    text(270,358,'files are never changed','cell','var(--muted)');
+}
+
+function readPath() {
+  const places = [
+    ['memtable','Zoe=30'],
+    ['newest file','Ada=75 · Mia=120'],
+    ['older file','Kai=10 · Leo=15'],
+    ['oldest file','Leo=40 · Sam=5']
+  ];
+  const y = i => 44+i*74;
+  const result = (i,answer,color) =>
+    file(150,y(i),250,places[i][1],color) + text(470,y(i)+29,answer,'flow',color);
+  return text(270,24,'Find Leo','flow') +
+    places.map(([label,content],i)=>
+      text(75,y(i)+28,label,'cell','var(--muted)') + file(150,y(i),250,content)).join('') +
+    reveal(0,result(0,'no','var(--down)')) +
+    reveal(1,result(1,'no','var(--down)')) +
+    reveal(2,result(2,'found','var(--up)')) +
+    reveal(3,text(270,358,'Leo=40 is older, so ignored','cell','var(--muted)'));
+}
+
+function bloomFilters() {
+  return text(270,40,'Where is “Noor”?','flow') +
+    [['File 1','no','skip'],['File 2','no','skip'],['File 3','maybe','read it']].map(([name,answer,action],i)=>{
+      const y = 70+i*96;
+      const color = answer==='no' ? 'var(--muted)' : 'var(--up)';
+      return card(20,y,160,78,name,'on disk') +
+        reveal(i,pointer([[180,y+39],[219,y+39]]) +
+          card(220,y,160,78,answer,'Bloom filter',color) + text(450,y+44,action,'flow',color));
+    }).join('');
+}
+
+function compaction() {
+  return text(270,34,'Two sorted files','flow') +
+    text(70,78,'newer','cell','var(--muted)') + file(120,50,380,'Ada=80 · Leo ✕ · Mia=120') +
+    text(70,138,'older','cell','var(--muted)') + file(120,110,380,'Leo=40 · Mia=100 · Sam=5') +
+    reveal(0,pointer([[270,170],[270,238]],'var(--write)') + text(330,208,'merge','flow','var(--write)')) +
+    reveal(1,text(70,278,'result','cell','var(--muted)') + file(120,250,380,'Ada=80 · Mia=120 · Sam=5','var(--up)')) +
+    reveal(2,text(270,340,'old values and Leo’s tombstone are gone','cell','var(--muted)'));
+}
+
+function tradeoffs() {
+  const line = (y,title,btree,lsm) =>
+    text(75,y+32,title,'flow') + box(140,y,185,52) + text(232,y+32,btree,'cell') +
+    box(335,y,185,52) + text(427,y+32,lsm,'cell');
+  return text(232,50,'B-Tree','flow') + text(427,50,'LSM Tree','flow') +
+    line(70,'Writes','update pages','append, merge') +
+    line(150,'Reads','one tree path','maybe many files') +
+    line(230,'Space','part-empty pages','old versions') +
+    text(270,340,'typical tendencies, not laws','cell','var(--muted)');
+}
+
+startChapter([
+  {
+    topic:'A flood of writes',
+    story:`A chat service saves every message; a factory saves millions of sensor readings. When writes pour in like this, updating a B-Tree in place means rewriting pages all over the disk.
+    <p>The <strong>log-structured merge tree</strong> (LSM Tree) takes another route: collect writes in memory, write them out as sorted files that are never changed, and tidy up later.</p>
+    <p>LevelDB, RocksDB, Cassandra, HBase and Bigtable are built on this idea. This chapter follows a write, a read and the cleanup.</p>`,
+    label:'The four chapters of this course. You are on chapter 4, LSM Trees',
+    figure:()=>courseMap('database',4)
+  },
+  {
+    topic:'Writing',
+    story:`A write is appended to a <strong>log</strong> on disk, for safety, and added to the <strong>memtable</strong>, a sorted structure in RAM. Once the log is safe, the write is done.
+    <p>No old data is looked up or rewritten. An update just writes the new value, and the newest value wins.</p>
+    <p>Even a delete is a write: a <strong>tombstone</strong> saying the key is gone.</p>`,
+    label:'A write is appended to a log on disk and added to a sorted memtable in RAM',
+    figure:writePath
+  },
+  {
+    topic:'Flushing to disk',
+    story:`When the memtable fills up, it is written out as a <strong>sorted string table</strong> (SSTable): a file sorted by key that is never modified again. After that, its part of the log can be discarded.
+    <p>One large sequential write replaces many small random ones, which drives handle well.</p>
+    <p>Files that never change are easy to cache, copy and back up, and reading them needs no locks.</p>`,
+    label:'A full memtable is written to disk as a new sorted file, on top of older files',
+    figure:flush
+  },
+  {
+    topic:'Reading',
+    story:`To find a key, check the memtable first, then the SSTables from newest to oldest, and stop at the first match. If the match is a tombstone, the key is deleted.
+    <p>Here Leo’s newest value is found in the second file, so the older one further down is ignored.</p>
+    <p>Each file has a <strong>sparse index</strong>, noting where every so many keys start, so only a small block needs reading. But a key that doesn’t exist could mean checking every file.</p>`,
+    label:'The search for Leo checks the memtable, then files from newest to oldest, and stops at the first match',
+    figure:readPath
+  },
+  {
+    topic:'Bloom filters',
+    story:`To skip files, each SSTable usually has a <strong>Bloom filter</strong>: a compact set of bits that answers “is this key here?” with either <em>definitely not</em> or <em>maybe</em>.
+    <p>For each key in the file, a few bits, chosen by hash functions, are set. If any of a key’s bits is 0, it was never added, so the file can be skipped.</p>
+    <p>About 10 bits per key in RAM gives roughly a 1% chance of a false “maybe”.</p>`,
+    label:'Bloom filters rule out two files, so only the third is read',
+    figure:bloomFilters
+  },
+  {
+    topic:'Compaction',
+    story:`Files pile up, so a background job, <strong>compaction</strong>, merges them. Because they’re sorted, it reads them side by side, keeping the newest value of each key. A tombstone is dropped only once no older file can still hold that key.
+    <p><strong>Leveled</strong> compaction arranges files in levels where key ranges mostly don’t overlap: reads stay cheap, but data is rewritten more. <strong>Tiered</strong> compaction merges similar-sized files less often: cheaper writes, but more files and more space.</p>
+    <p>If writes outrun compaction, reads slow down and disks fill up.</p>`,
+    label:'Two sorted files are merged into one, keeping the newest values and removing the deleted key',
+    figure:compaction
+  },
+  {
+    topic:'Amplification',
+    story:`Storage engines are often compared by <strong>amplification</strong>: extra work per unit of useful work. <strong>Write amplification</strong> is bytes written to disk per byte you write; <strong>read amplification</strong> is reads per lookup; <strong>space amplification</strong> is disk used per byte of live data.
+    <p>B-Trees tend to have cheaper reads; LSM Trees cheaper writes. Which wins depends on the workload and the tuning.</p>
+    <p>It’s the trade-off from chapter 1 in practice, so measure with your own data before choosing.</p>`,
+    label:'B-Trees update pages in place and read one path. LSM Trees append and merge later, and may check several files',
+    figure:tradeoffs
+  }
+]);
+</script>
+</html>

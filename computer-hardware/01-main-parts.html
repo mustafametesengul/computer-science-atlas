@@ -71,6 +71,14 @@ function together() {
 
 startChapter([
   {
+    topic:'Welcome',
+    story:`You write <em>total = a + b</em>, run it, and the answer appears. Underneath, a machine is carrying out billions of tiny steps a second, and how it does so decides whether your program is fast or slow.
+    <p>This course opens that machine up. You should be able to program; no knowledge of hardware is needed. We’ll meet its parts, see why some places to keep data are far faster than others, look inside a processor, and finish with how it all connects to the outside world.</p>
+    <p>This first chapter is the map: the three parts every computer has, and how they work together.</p>`,
+    label:'The four chapters of this course. You are starting chapter 1, The three parts',
+    figure:()=>courseMap('hardware',1)
+  },
+  {
     topic:'What a computer does',
     story:`Strip away the branding and a computer does three things: it moves data in, transforms it and moves results out. A server, a phone and the chip in a washing machine differ enormously in scale, but not in this shape.
     <p>So we’ll use three parts: <strong>processor cores</strong>, <strong>memory and storage</strong>, and <strong>input/output</strong> (I/O). This is close to the classic <strong>von Neumann</strong> design, where instructions sit in the same memory as data. That’s why one machine can run any program: loading new software is just moving data.</p>
@@ -80,26 +88,26 @@ startChapter([
   },
   {
     topic:'Processor core',
-    story:`A <strong>processor core</strong> knows a surprisingly small vocabulary: load, store, calculate, compare, jump. Which instructions exist, and how they are encoded, is its <strong>instruction set</strong>, such as x86-64 (most PCs) or ARM (most phones). Your code is eventually translated into it.
-    <p>The power is in the speed. A clock paces its steps. At 3 GHz (3 billion ticks a second) one tick lasts a third of a nanosecond (a billionth of a second), in which light travels only about 10 cm. A modern core can finish several instructions per tick.</p>
+    story:`A <strong>processor core</strong> knows a surprisingly small vocabulary: load, store, calculate, compare, jump.     Which instructions exist, and how they are encoded, is its <strong>instruction set</strong>, such as x86-64 (most PCs) or ARM (most phones). Compilers and interpreters ultimately turn your code into these.
+        <p>The power is in the speed. A clock paces the steps. At 3 GHz one tick lasts a third of a nanosecond, in which light travels only about 10 cm. A modern core can finish several instructions per tick.</p>
     <p>So the hard part is rarely the arithmetic. It’s <strong>keeping the core fed</strong>. A core that waits 100 ns for data sits through some 300 ticks, in which it could have done hundreds of additions.</p>`
   },
   {
     topic:'Memory and storage',
-    story:`Registers (tiny slots inside a core), RAM (working memory), SSDs (drives built from chips) and even a storage service across the network answer the same two requests: give me the data at this location, and keep this data there. To the logic of a program, they are <strong>one thing at different speeds</strong>.
+    story:`A core’s registers, RAM, SSDs and even a storage service across the network answer the same two requests: give me the data at this location, and keep this data there. To the logic of a program, they are <strong>one thing at different speeds</strong>.
     <p>Two differences still shape how software is designed. The first is distance in time: an SSD read takes about a thousand times longer than a RAM read. The second is <strong>persistence</strong>: RAM forgets when power is lost, storage doesn’t.</p>
-    <p>Operating systems blur the line on purpose: spare RAM caches files (keeps copies close by), and memory can spill over to disk. So data is often not where your program thinks it is.</p>`
+    <p>Operating systems blur the line on purpose: spare RAM caches files, and memory can spill over to disk. So data is often not where your program thinks it is.</p>`
   },
   {
     topic:'Input and output',
     story:`<strong>I/O</strong> is everything that crosses the computer’s boundary: keyboards and screens, but also network cards, cameras and, physically, disks.
     <p>Devices are slow and unpredictable compared with a core, so the core doesn’t stand and watch. It tells the device what to do and moves on. The device often copies data to or from RAM by itself, called <strong>direct memory access</strong> (DMA), and raises an <strong>interrupt</strong>, a signal that grabs the core’s attention, when it’s done.</p>
-    <p>That one idea, <em>start the work now and be told later</em>, reappears everywhere: in operating systems that run another program while one waits, and in asynchronous code, where one line of execution juggles thousands of connections.</p>`
+    <p>That one idea, <em>start the work now and be told later</em>, reappears everywhere: in operating systems that run another program while one waits, and in asynchronous code, where a single thread juggles thousands of connections.</p>`
   },
   {
     topic:'Bits and bytes',
-    story:`A <strong>byte</strong> is eight <strong>bits</strong>, so it has 2⁸ = 256 possible values. The same byte can be the number 100, the letter “d” or part of an instruction. Nothing in memory says which. Only the code reading it decides.
-    <p>Larger numbers take several bytes. A 32-bit integer (4 bytes) has a little over 4 billion values, which is why counters sometimes overflow (run out of values), and why 32-bit programs can reach at most 4 GiB of memory.</p>
+    story:`Your types live only in your code. The same <strong>byte</strong> can be the number 100, the letter “d” or part of an instruction. Nothing in memory says which. Only the code reading it decides.
+    <p>Larger numbers take several bytes. A 32-bit integer has a little over 4 billion values, which is why counters sometimes overflow. Memory addresses are numbers too, so a program that uses 32-bit addresses can reach at most 4 GiB of memory.</p>
     <p>Even the units are a trap. A kilobyte (KB) is 1,000 bytes, a kibibyte (KiB) is 1,024. That gap is why a “1 TB” drive shows up as about 931 GB in Windows.</p>`,
     label:'The number 100 stored as the eight bits 01100100',
     figure:bits
@@ -108,7 +116,7 @@ startChapter([
     topic:'Working together',
     story:`Even adding two numbers involves all three parts. Input puts the numbers in memory, a core loads them, adds them and stores the result, and output shows it.
     <p>Notice how much of this is <strong>movement</strong>: one step computes, the rest carry data around. Real programs are like that too, and much of performance work comes down to moving less data, or keeping it closer to the core.</p>
-    <p>The parts talk over links inside the processor chip and on the <strong>motherboard</strong>, each with limited bandwidth (data moved per second). A machine can have idle cores and still be slow, because data can’t reach them fast enough.</p>`,
+    <p>The parts talk over links inside the processor chip and on the <strong>motherboard</strong>, each with limited bandwidth. A machine can have idle cores and still be slow, because data can’t reach them fast enough.</p>`,
     label:'Input puts two numbers in memory, the core adds them and stores the result, and output shows it',
     figure:together
   }
