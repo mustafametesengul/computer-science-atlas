@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Programs and processes · Processes and threads</title>
+<title>Programs and processes · Operating systems</title>
 <link rel="stylesheet" href="../shared/slides.css">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <script src="../shared/page-transitions.js"></script>
@@ -11,7 +11,7 @@
     <svg class="icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
       <rect x="7" y="7" width="18" height="18" rx="4"/><rect x="12.5" y="12.5" width="7" height="7" rx="1.5"/><path class="line" d="M12 3v4M20 3v4M12 25v4M20 25v4M3 12h4M3 20h4M25 12h4M25 20h4"/>
     </svg>
-    Processes and threads
+    Operating systems
   </a></h1>
   <h2 class="chapter-title">1 · Programs and processes</h2>
   <a class="chapter-index-link" href="index.html#chapters">All chapters</a>
@@ -92,14 +92,14 @@ startChapter([
   {
     topic:'Welcome',
     story:`You’ve run your code many times. It gets memory, opens files and prints output, and when it crashes, the rest of the computer usually carries on.
-    <p>What actually happens between typing the command and your first line running? This course follows a program from the moment it starts. The Computer hardware course is useful background.</p>
-    <p>This chapter looks at what it means for a program to be “running”, what memory it gets, and how it asks the <strong>operating system</strong> for help.</p>`,
-    label:'The three chapters of this course. You are starting chapter 1, Programs and processes',
-    figure:()=>courseMap('processes',1)
+    <p>Think of typing <code>git --version</code>. The <code>git</code> executable was already on your drive, but it doesn't run until you ask. What changes when you press Enter?</p>
+    <p>In this chapter, we'll see what it means for a program to be running, what memory it gets, and how it asks the <strong>operating system</strong> for help.</p>`,
+    label:'The five chapters of this course. You are starting chapter 1, Programs and processes',
+    figure:()=>courseMap('os',1)
   },
   {
     topic:'From program to process',
-    story:`A <strong>program</strong> is a file: instructions, data and a note of where to begin, in a format such as ELF on Linux or PE on Windows. On its own it does nothing.
+    story:`An <strong>executable file</strong> like the one for Git contains instructions, data and a note of where to begin. On its own it does nothing.
     <p>To run it, the <strong>operating system</strong> (OS) creates a <strong>process</strong>: its own range of memory addresses with the file mapped into it, a stack for function calls, and a record of open files and permissions. Then a core is pointed at the first instruction.</p>
     <p>Surprisingly little is loaded up front. Parts of the program are typically read in only when first touched, so a large application can start before most of it has ever been read.</p>`,
     label:'The program file is loaded from storage into memory as a process, and a core runs it',
@@ -147,7 +147,7 @@ startChapter([
     topic:'When a process ends',
     story:`When a process exits or crashes, the OS takes back its memory and closes its files. Nothing needs to be freed first, which is why restarting cures so many memory leaks.
     <p>Whatever was only in the process’s memory is gone. After a crash, that includes output still waiting in its own buffers. Data already handed to the kernel survives, since the kernel holds it, but a power cut can still lose it until it has been flushed to storage.</p>
-    <p>So “did my data survive?” depends on what failed: the process, the machine or the disk. Keeping that promise efficiently is a <strong>database’s</strong> job.</p>`
+    <p>So “did my data survive?” depends on what failed: the process, the machine or the drive. We'll come back to this when we follow a write all the way to storage.</p>`
   }
 ]);
 </script>

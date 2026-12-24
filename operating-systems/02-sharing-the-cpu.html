@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sharing the CPU · Processes and threads</title>
+<title>Sharing the CPU · Operating systems</title>
 <link rel="stylesheet" href="../shared/slides.css">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <script src="../shared/page-transitions.js"></script>
@@ -11,7 +11,7 @@
     <svg class="icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
       <rect x="7" y="7" width="18" height="18" rx="4"/><rect x="12.5" y="12.5" width="7" height="7" rx="1.5"/><path class="line" d="M12 3v4M20 3v4M12 25v4M20 25v4M3 12h4M3 20h4M25 12h4M25 20h4"/>
     </svg>
-    Processes and threads
+    Operating systems
   </a></h1>
   <h2 class="chapter-title">2 · Sharing the CPU</h2>
   <a class="chapter-index-link" href="index.html#chapters">All chapters</a>
@@ -103,8 +103,8 @@ startChapter([
     story:`Write <em>while True: pass</em> and run it. It keeps a core busy forever, yet your mouse still moves and your music keeps playing, alongside hundreds of other processes.
     <p>Think of one cook making several dishes: stirring one while another simmers, then chopping for a third. Nobody waits for one dish to be served before starting the next.</p>
     <p>This chapter shows how the operating system does the same with processes: switching between them, interrupting them, and putting waiting time to use.</p>`,
-    label:'The three chapters of this course. You are on chapter 2, Sharing the CPU',
-    figure:()=>courseMap('processes',2)
+    label:'The five chapters of this course. You are on chapter 2, Sharing the CPU',
+    figure:()=>courseMap('os',2)
   },
   {
     topic:'Taking turns',

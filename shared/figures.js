@@ -15,7 +15,7 @@ const card = (x,y,width,height,title,detail,color) =>
   text(x+width/2,y+height/2+18,detail,'cell','var(--muted)');
 const courseChapters = {
   hardware:['The three parts','Memory and storage','Processor cores','Input and output'],
-  processes:['Programs and processes','Sharing the CPU','Threads and locks'],
+  os:['Programs and processes','Sharing the CPU','Threads and locks','Files and file systems','What happens when you write a file?'],
   database:['Introduction and overview','B-Trees and indexes','Transactions and recovery','LSM Trees'],
   distributed:['Saving game coins','Durability and replication','Availability and CAP','Splitting the data']
 };

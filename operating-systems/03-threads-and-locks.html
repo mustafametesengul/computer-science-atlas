@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Threads and locks · Processes and threads</title>
+<title>Threads and locks · Operating systems</title>
 <link rel="stylesheet" href="../shared/slides.css">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <script src="../shared/page-transitions.js"></script>
@@ -11,7 +11,7 @@
     <svg class="icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
       <rect x="7" y="7" width="18" height="18" rx="4"/><rect x="12.5" y="12.5" width="7" height="7" rx="1.5"/><path class="line" d="M12 3v4M20 3v4M12 25v4M20 25v4M3 12h4M3 20h4M25 12h4M25 20h4"/>
     </svg>
-    Processes and threads
+    Operating systems
   </a></h1>
   <h2 class="chapter-title">3 · Threads and locks</h2>
   <a class="chapter-index-link" href="index.html#chapters">All chapters</a>
@@ -29,7 +29,7 @@
   <button id="back">Back</button>
   <a class="previous-chapter" id="previous-chapter" href="02-sharing-the-cpu.html#last-slide" hidden>Previous chapter</a>
   <button class="primary" id="next">Next</button>
-  <a class="primary" id="next-chapter" href="../database-internals/index.html" hidden>Next course</a>
+  <a class="primary" id="next-chapter" href="04-files-and-file-systems.html" hidden>Next chapter</a>
   <div class="slide-position">
     <div class="tag" id="progress"></div>
     <nav aria-label="Slides"></nav>
@@ -103,8 +103,8 @@ startChapter([
     story:`A browser downloads a file while you keep scrolling. A server answers thousands of people at once. Often that’s a single program doing several things during the same period.
     <p>The main tool for this is the <strong>thread</strong>. Threads are powerful, but they share memory, and sharing is where trouble starts: two of them changing the same value at once can silently lose data.</p>
     <p>This chapter explains what threads are, how sharing goes wrong, and how locks keep it in order.</p>`,
-    label:'The three chapters of this course. You are on chapter 3, Threads and locks',
-    figure:()=>courseMap('processes',3)
+    label:'The five chapters of this course. You are on chapter 3, Threads and locks',
+    figure:()=>courseMap('os',3)
   },
   {
     topic:'Threads',

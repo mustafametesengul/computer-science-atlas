@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What happens when you write a file? · Operating systems</title>
+<link rel="stylesheet" href="../shared/slides.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script src="../shared/page-transitions.js"></script>
+<header>
+  <h1><a class="course-brand" href="index.html">
+    <svg class="icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="7" y="7" width="18" height="18" rx="4"/><rect x="12.5" y="12.5" width="7" height="7" rx="1.5"/><path class="line" d="M12 3v4M20 3v4M12 25v4M20 25v4M3 12h4M3 20h4M25 12h4M25 20h4"/>
+    </svg>
+    Operating systems
+  </a></h1>
+  <h2 class="chapter-title">5 · What happens when you write a file?</h2>
+  <a class="chapter-index-link" href="index.html#chapters">All chapters</a>
+</header>
+<main class="chapter-deck" hidden>
+  <section id="lesson">
+    <div id="story" tabindex="-1"></div>
+    <button class="primary" id="play" aria-controls="scene">Play animation</button>
+  </section>
+  <aside aria-label="Diagram">
+    <div id="scene"></div>
+  </aside>
+</main>
+<footer hidden>
+  <button id="back">Back</button>
+  <a class="previous-chapter" id="previous-chapter" href="04-files-and-file-systems.html#last-slide" hidden>Previous chapter</a>
+  <button class="primary" id="next">Next</button>
+  <a class="primary" id="next-chapter" href="../database-internals/index.html" hidden>Next course</a>
+  <div class="slide-position">
+    <div class="tag" id="progress"></div>
+    <nav aria-label="Slides"></nav>
+  </div>
+</footer>
+<noscript><p>Enable JavaScript to view the interactive slides.</p></noscript>
+<script src="../shared/slides.js"></script>
+<script src="../shared/figures.js"></script>
+<script>
+function writePath() {
+  return reveal(0,card(25,18,275,74,'Library buffer','in process memory','var(--blue)')) +
+    reveal(1,pointer([[162,92],[162,148]]) + text(275,124,'write system call','flow') +
+      card(25,149,275,74,'Page cache','in kernel memory','var(--write)')) +
+    reveal(2,pointer([[162,223],[162,279]]) + text(282,254,'write-back or sync','flow') +
+      card(25,280,275,74,'Persistent storage','survives power loss','var(--up)'));
+}
+
+function failureOutcomes() {
+  return text(145,48,'Bytes reached','flow') + text(330,48,'App crashes','flow') +
+    text(459,48,'Power cut','flow') +
+    [
+      ['Library buffer','Lost','Lost'],
+      ['Page cache only','Remain','Lost'],
+      ['Persistent storage','Remain','Remain']
+    ].map(([location,crash,power],i)=>{
+      const y = 73+i*86;
+      const outcome = (x,value) => text(x,y+43,value,'flow',value==='Lost' ? 'var(--down)' : 'var(--up)');
+      return reveal(i,box(20,y,500,68) + text(145,y+43,location,'flow') +
+        outcome(330,crash) + outcome(459,power));
+    }).join('');
+}
+
+startChapter([
+  {
+    topic:'You clicked Save',
+    story:`A note-taking app adds a line to the existing <code>todo.txt</code> and says “Saved.” You reopen the file and see the new line.
+    <p>Now imagine the power goes out a split second after you click Save. Will that line still be there when the computer starts again?</p>
+    <p>To answer, we'll follow the bytes through a typical buffered write to a local file.</p>`,
+    label:'The five chapters of this course. You are on chapter 5, What happens when you write a file?',
+    figure:()=>courseMap('os',5)
+  },
+  {
+    topic:'The first stop might be your app',
+    story:`When the app calls its file library, the library may put the new line in a <strong>buffer</strong>, a temporary area in the app's memory. The call can succeed without the OS having seen the bytes yet.
+    <p>Buffering lets the library group many small writes into fewer system calls. A library <strong>flush</strong> sends the waiting bytes to the OS, but it doesn't by itself make them durable.</p>`
+  },
+  {
+    topic:'What the kernel promises',
+    story:`In a typical buffered <code>write</code> system call, the kernel copies the bytes into its <strong>page cache</strong>, an area of RAM that holds file data. The system call reports how many bytes it accepted, not whether they reached the drive. The caller must handle errors or a count smaller than requested.
+    <p>The OS can serve a read of the new line from the cache, before writing it to storage. Sending changed bytes from the cache to the drive later is called <strong>write-back</strong>.</p>`,
+    label:'Bytes may move from a library buffer into the kernel page cache, then from the cache to persistent storage',
+    figure:writePath
+  },
+  {
+    topic:'Where were the bytes when it failed?',
+    story:`If just the app crashes, bytes waiting in its own buffer are gone. Bytes already accepted by the kernel can still be written to storage because the OS is still running.
+    <p>A power cut takes away the kernel's RAM too. So it matters where those bytes had reached at the instant power went out, not whether the app had already shown “Saved.”</p>`,
+    label:'A process crash loses its own buffer, while a power cut also loses data that reached only the page cache. Data on persistent storage survives both',
+    figure:failureOutcomes
+  },
+  {
+    topic:'Waiting for storage',
+    story:`When the app needs the new line to survive a power cut, it can flush the library buffer and then ask the OS to <strong>sync</strong> the file. On Unix-like systems, <code>fsync</code> waits for the file's changes to reach persistent storage and can report errors. Closing the file is not a substitute.
+    <p>Syncing can take longer than just handing bytes to the kernel, so apps often group several writes before they sync. If the app promises durability, it should check both stages and only confirm after the sync succeeds.</p>
+    <p>Here we're appending to an existing file. Creating or renaming a file also changes a directory: on Linux, making that change durable requires syncing the affected directory as well.</p>`
+  },
+  {
+    topic:'Saving a file is not a transaction',
+    story:`A successful sync answers one question: have the file changes reached persistent storage? It doesn't make a group of writes all-or-nothing. If power goes out before a save finishes, some changes might already be on the drive and others might be missing.
+    <p>That distinction matters when a database, for example, has to subtract money from one balance and add it to another. <strong>Database internals</strong> picks up here: how can a database confirm both changes together and recover if it crashes partway through?</p>`
+  }
+]);
+</script>
+</html>

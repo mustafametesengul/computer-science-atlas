@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files and file systems · Operating systems</title>
+<link rel="stylesheet" href="../shared/slides.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script src="../shared/page-transitions.js"></script>
+<header>
+  <h1><a class="course-brand" href="index.html">
+    <svg class="icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="7" y="7" width="18" height="18" rx="4"/><rect x="12.5" y="12.5" width="7" height="7" rx="1.5"/><path class="line" d="M12 3v4M20 3v4M12 25v4M20 25v4M3 12h4M3 20h4M25 12h4M25 20h4"/>
+    </svg>
+    Operating systems
+  </a></h1>
+  <h2 class="chapter-title">4 · Files and file systems</h2>
+  <a class="chapter-index-link" href="index.html#chapters">All chapters</a>
+</header>
+<main class="chapter-deck" hidden>
+  <section id="lesson">
+    <div id="story" tabindex="-1"></div>
+    <button class="primary" id="play" aria-controls="scene">Play animation</button>
+  </section>
+  <aside aria-label="Diagram">
+    <div id="scene"></div>
+  </aside>
+</main>
+<footer hidden>
+  <button id="back">Back</button>
+  <a class="previous-chapter" id="previous-chapter" href="03-threads-and-locks.html#last-slide" hidden>Previous chapter</a>
+  <button class="primary" id="next">Next</button>
+  <a class="primary" id="next-chapter" href="05-writing-a-file.html" hidden>Next chapter</a>
+  <div class="slide-position">
+    <div class="tag" id="progress"></div>
+    <nav aria-label="Slides"></nav>
+  </div>
+</footer>
+<noscript><p>Enable JavaScript to view the interactive slides.</p></noscript>
+<script src="../shared/slides.js"></script>
+<script src="../shared/figures.js"></script>
+<script>
+function pathLookup() {
+  return reveal(0,card(120,14,300,74,'project/','start in this directory','var(--blue)')) +
+    reveal(1,pointer([[270,88],[270,144]]) + card(120,145,300,74,'notes/','look up this directory','var(--blue)')) +
+    reveal(2,pointer([[270,219],[270,275]]) + card(120,276,300,74,'todo.txt','look up this file','var(--up)'));
+}
+
+function fileLayout() {
+  return card(16,26,174,88,'Directory entry','todo.txt','var(--blue)') +
+    pointer([[190,70],[227,70]]) +
+    card(228,26,296,88,'File metadata','size, permissions, timestamps','var(--blue)') +
+    pointer([[376,114],[376,172],[270,172],[270,223]]) +
+    box(16,224,508,118) + text(270,253,'Storage blocks') +
+    [35,155,275,395].map((x,i)=>{
+      const used = i===0 || i===2;
+      const color = used ? 'var(--up)' : 'var(--line)';
+      return box(x,268,110,52,color,used ? tint(color) : '#171f30') +
+        text(x+55,300,used ? 'file bytes' : 'other data','cell');
+    }).join('');
+}
+
+function openFile() {
+  return card(36,28,186,84,'Program','opens todo.txt','var(--blue)') +
+    reveal(0,pointer([[222,70],[317,70]]) + card(318,28,186,84,'Operating system','looks up the file','var(--blue)')) +
+    reveal(1,pointer([[411,112],[411,214]]) + card(318,215,186,84,'Open file state','access mode, position')) +
+    reveal(2,pointer([[129,112],[129,214]]) + card(36,215,186,84,'Handle','kept by the program','var(--up)') +
+      pointer([[222,257],[317,257]]));
+}
+
+startChapter([
+  {
+    topic:'Opening a note',
+    story:`Your program opens <code>notes/todo.txt</code> and reads the first line. It never tells the SSD where to look. It just hands the operating system a name.
+    <p>How does the OS find the right file from that name? And why does your program use the result of <code>open</code>, rather than the path, every time it reads?</p>`,
+    label:'The five chapters of this course. You are on chapter 4, Files and file systems',
+    figure:()=>courseMap('os',4)
+  },
+  {
+    topic:'Following a path',
+    story:`A <strong>directory</strong> lets the OS look up a name and find the corresponding file or directory. Resolving a <strong>path</strong> means doing those lookups in order.
+    <p><code>notes/todo.txt</code> is a <strong>relative path</strong>. For an ordinary open, the OS starts in the process's current working directory. If that's <code>project</code>, it looks for <code>notes</code> there, then for <code>todo.txt</code> inside <code>notes</code>. An <strong>absolute path</strong> starts at a root instead.</p>
+    <p>The OS can refuse the request if a component is missing or the process doesn't have permission to follow it.</p>`,
+    label:'Starting in project, the operating system looks up notes and then todo.txt',
+    figure:pathLookup
+  },
+  {
+    topic:'A name is not the bytes',
+    story:`To a program, an ordinary file is a sequence of bytes. The <strong>file system</strong> organizes those bytes so programs can find them by name.
+    <p>A directory entry connects the name to the file. The file's <strong>metadata</strong> describes it: its size, permissions and timestamps, for example. The file system also keeps track of where the contents are stored.</p>
+    <p>One file can use several storage blocks, and those blocks don't have to be next to one another. The file system puts the bytes in the right order for the program.</p>`,
+    label:'The directory entry leads to file metadata, and the file system locates the contents in separate storage blocks',
+    figure:fileLayout
+  },
+  {
+    topic:'From path to handle',
+    story:`Opening the file resolves the path and checks whether the process can use the file in the requested way, such as for reading or writing.
+    <p>On success, the OS gives the program a <strong>handle</strong> to the open file. On Unix-like systems this value is a small integer called a <strong>file descriptor</strong>. A language library may wrap it in a file object.</p>
+    <p>The OS keeps track of how the file was opened and, for ordinary sequential reads and writes, the current byte position. Calls use the handle rather than looking the path up again. Closing it releases the program's reference to the open file.</p>`,
+    label:'The program opens a path. The operating system creates open file state and returns a handle that refers to it',
+    figure:openFile
+  },
+  {
+    topic:'A name can change',
+    story:`Imagine opening <code>todo.txt</code> and then renaming it to <code>done.txt</code>. On Unix-like systems, an already-open handle still refers to the same file. A fresh open using the old name fails unless something has put another file there.
+    <p>That's the difference between a <strong>path</strong>, which tells the OS where to look now, and a <strong>handle</strong>, which refers to what it already opened.</p>
+    <p>Next, we'll use that handle to write a new line and find out what a successful write actually promises.</p>`
+  }
+]);
+</script>
+</html>
