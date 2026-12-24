@@ -12,7 +12,7 @@
   let drag;
   let suppressClick = false;
 
-  for (const note of board.querySelectorAll('.map-course:not(.map-start) span')) {
+  for (const note of board.querySelectorAll('.map-course span')) {
     note.classList.add('visually-hidden');
   }
 

@@ -55,10 +55,9 @@
           <defs><marker id="map-tip" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 8 4 0 8z"/></marker></defs>
         </svg>
           <ul class="map-nodes" aria-label="Courses" role="list">
-            <li class="map-node map-course map-start" id="map-computing" style="--rank:1;--lane:3">
+            <li class="map-node map-course" id="map-computing" style="--rank:1;--lane:3">
               <svg class="icon" aria-hidden="true"><use href="#icon-fundamentals"/></svg>
               <strong>Computing fundamentals</strong><small>Planned</small>
-              <span>Start here.</span>
             </li>
             <li class="map-node" id="map-organization" data-after="map-computing" style="--rank:2;--lane:3"><a class="map-course" href="computer-organization/index.html">
               <svg class="icon" aria-hidden="true"><use href="#icon-hardware"/></svg>
@@ -125,25 +124,23 @@
               <strong>Cryptography</strong><small>Planned</small>
               <span>After Cybersecurity.</span>
             </li>
-            <li class="map-node map-course" id="map-calculus" data-after="map-computing" style="--rank:2;--lane:7">
+            <li class="map-node map-course" id="map-calculus" style="--rank:2;--lane:7">
               <svg class="icon" aria-hidden="true"><use href="#icon-calculus"/></svg>
               <strong>Calculus</strong><small>Planned</small>
-              <span>After Computing fundamentals.</span>
             </li>
-            <li class="map-node map-course" id="map-linear" data-after="map-computing" style="--rank:2;--lane:6">
+            <li class="map-node map-course" id="map-linear" style="--rank:2;--lane:6">
               <svg class="icon" aria-hidden="true"><use href="#icon-linear-algebra"/></svg>
               <strong>Linear algebra</strong><small>Planned</small>
-              <span>After Computing fundamentals.</span>
             </li>
             <li class="map-node map-course" id="map-statistics" data-after="map-programming" style="--rank:4;--lane:5">
               <svg class="icon" aria-hidden="true"><use href="#icon-statistics"/></svg>
               <strong>Statistics</strong><small>Planned</small>
               <span>After Programming fundamentals.</span>
             </li>
-            <li class="map-node map-course" id="map-machine-learning" data-after="map-linear@5.5 map-statistics" style="--rank:5;--lane:5">
+            <li class="map-node map-course" id="map-machine-learning" data-after="map-algorithms map-linear@5.5 map-statistics" style="--rank:5;--lane:5">
               <svg class="icon" aria-hidden="true"><use href="#icon-learning"/></svg>
               <strong>Machine learning</strong><small>Planned</small>
-              <span>After Linear algebra and Statistics.</span>
+              <span>After Data structures and algorithms, Linear algebra, and Statistics.</span>
             </li>
             <li class="map-node map-course" id="map-multivariable-calculus" data-after="map-calculus map-linear" style="--rank:5;--lane:7">
               <svg class="icon" aria-hidden="true"><use href="#icon-multivariable-calculus"/></svg>
